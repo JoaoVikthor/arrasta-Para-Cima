@@ -1,0 +1,17 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Editores
+.idea/
+.vscode/
+*.swp
+
+# Dependências / build (front-end)
+node_modules/
+dist/
+*.log
+
+# Temporários
+*.tmp
+.cache/

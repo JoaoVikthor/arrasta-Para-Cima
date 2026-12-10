@@ -1,0 +1,216 @@
+' Seção 5 — Diagrama de Classes
+' Sistema Arrasta Para Cima — fonte: Dicionário Único do Domínio
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam ClassBackgroundColor #eef2fb
+skinparam ClassBorderColor #5b6b8c
+skinparam ClassFontColor #1f2937
+skinparam ClassAttributeFontColor #1f2937
+skinparam ClassMethodFontColor #1f2937
+skinparam PackageBackgroundColor #f8fafc
+skinparam PackageBorderColor #5b6b8c
+skinparam PackageFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+skinparam linetype ortho
+
+title Diagrama de Classes — Sistema Arrasta Para Cima
+
+package "autenticacao" as pacAuth {
+  class "Usuario" as Usuario {
+    - id : int
+    - nome : String
+    - login : String
+    - senhaHash : String
+    - perfil : String
+    + autenticar() : boolean
+    + validarPermissao(perfil : String) : boolean
+  }
+
+  class "PerfilAcesso" as PerfilAcesso {
+    - id : int
+    - descricao : String
+    - permissoes : String
+  }
+
+  class "Recepcionista" as Recepcionista {
+    - turno : String
+  }
+
+  class "Coveiro" as Coveiro {
+    - setorResponsavel : String
+  }
+}
+
+package "recepcao.atendimento" as pacAtend {
+  class "Obito" as Obito {
+    - id : int
+    - nomeFalecido : String
+    - cpfFalecido : String
+    - dataMorte : Date
+    - idade : int
+    - crmMedicoLegista : String
+    + registrarObito() : void
+  }
+
+  class "Velorio" as Velorio {
+    - id : int
+    - data : Date
+    - horario : Time
+    - localTipo : String
+    - endereco : String
+    + registrarVelorio() : void
+  }
+
+  class "Transporte" as Transporte {
+    - id : int
+    - origem : String
+    - destino : String
+    - dataHora : DateTime
+    - veiculo : String
+    + registrarTranslado() : void
+  }
+
+  class "PreparacaoCorpo" as PreparacaoCorpo {
+    - id : int
+    - tipoProcedimento : String
+    - dataHora : DateTime
+    - responsavel : String
+    - observacoes : String
+    + registrarPreparacao() : void
+  }
+
+  class "ProcedimentoFinal" as ProcedimentoFinal {
+    - id : int
+    - tipo : String
+    - dataHora : DateTime
+    - status : String
+    + registrarProcedimento() : void
+  }
+}
+
+package "recepcao.financeiro" as pacFin {
+  class "Cliente" as Cliente {
+    - id : int
+    - nome : String
+    - cpf : String
+    - telefone : String
+    - endereco : String
+    + cadastrar() : void
+    + consultar() : void
+    + alterar() : void
+    + excluir() : void
+  }
+
+  class "PlanoFunerario" as PlanoFunerario {
+    - id : int
+    - nome : String
+    - descricao : String
+    - valorMensal : double
+    - servicosInclusos : String
+    + cadastrar() : void
+    + atualizar() : void
+  }
+
+  class "Contrato" as Contrato {
+    - id : int
+    - numero : String
+    - dataInicio : Date
+    - status : String
+    - valorTotal : double
+    + criarContrato() : void
+    + vincularServico() : void
+  }
+
+  class "Pagamento" as Pagamento {
+    - id : int
+    - dataPagamento : Date
+    - valor : double
+    - formaPagamento : String
+    - status : String
+    + registrarPagamento() : void
+    + consultarSituacao() : String
+  }
+}
+
+package "cemiterio" as pacCem {
+  class "Cova" as Cova {
+    - id : int
+    - quadra : String
+    - lote : String
+    - numero : int
+    - disponivel : boolean
+    + consultarDisponiveis() : List
+    + reservar() : void
+  }
+
+  class "Tumulo" as Tumulo {
+    - id : int
+    - codigoLocalizacao : String
+    - dataEntrada : Date
+    - status : String
+    + registrarEntrada() : void
+    + pesquisarRegistro() : void
+  }
+
+  class "Manutencao" as Manutencao {
+    - id : int
+    - data : Date
+    - tipo : String
+    - descricao : String
+    - local : String
+    + registrarManutencao() : void
+  }
+
+  class "Exumacao" as Exumacao {
+    - id : int
+    - dataAgendada : Date
+    - dataRealizacao : Date
+    - motivo : String
+    - status : String
+    + registrarExumacao() : void
+    + atualizarStatus() : void
+  }
+}
+
+' --- Herança (RF01 / RNF01) ---
+Usuario <|-- Recepcionista
+Usuario <|-- Coveiro
+
+' --- Perfil de acesso ---
+Usuario "1" -- "1..*" PerfilAcesso : define >
+
+' --- Atendimento de óbito ---
+Obito "1" -- "0..1" Velorio : origina >
+Obito "1" -- "0..*" Transporte : exige >
+Obito "1" -- "0..*" PreparacaoCorpo : antecede >
+Obito "1" -- "1" ProcedimentoFinal : conclui >
+
+' --- Financeiro ---
+Cliente "1" -- "0..*" Contrato : assina >
+PlanoFunerario "1" -- "0..*" Contrato : detalha >
+Contrato "1" *-- "1..*" Pagamento : composto por >
+PlanoFunerario "1" -- "0..*" Pagamento : origina >
+
+' --- Cemitério ---
+Cova "1" -- "0..*" Tumulo : contém >
+Tumulo "1" -- "0..*" Manutencao : requer >
+Tumulo "1" -- "0..*" Exumacao : pode sofrer >
+Tumulo "0..*" -- "0..1" Obito : recebe >
+
+' --- Integração dos módulos ---
+ProcedimentoFinal "1" -- "0..*" Cova : destina >
+Coveiro "1" -- "0..*" Cova : gerencia >
+Recepcionista "1" -- "0..*" Obito : registra >
+Recepcionista "1" -- "0..*" Contrato : negocia >
+
+note right of Tumulo
+  Tumulo associa-se a Cova, Obito,
+  Manutencao e Exumacao (RF12–RF15).
+end note
+@enduml

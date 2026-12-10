@@ -1,0 +1,59 @@
+' Seção 10 — Diagrama de Comunicação
+' Mesmo cenário da Fase 6 com equivalência semântica: objetos ligados por
+' links com rótulos numerados hierarquicamente (PlantUML não tem keyword
+' nativa "communication").
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam ObjectBackgroundColor #eef2fb
+skinparam ObjectBorderColor #5b6b8c
+skinparam ObjectFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+skinparam linetype ortho
+
+title Comunicação — Atendimento de Óbito, Contratação e Destinação de Cova
+
+object "rec1 : Recepcionista" as rec1
+object "auth1 : SistemaAutenticacao" as auth1
+object "ob1 : Obito" as ob1
+object "ct1 : Contrato" as ct1
+object "pg1 : Pagamento" as pg1
+object "cov1 : Coveiro" as cov1
+object "cova1 : Cova" as cova1
+object "tum1 : Tumulo" as tum1
+
+rec1 -- auth1 : 1: autenticar() >
+auth1 -- rec1 : 1.1: perfilRecepcionista() <
+
+rec1 -- ob1 : 2: registrarObito() >
+ob1 -- rec1 : 2.1: óbito registrado (RF02) <
+
+rec1 -- ct1 : 3: criarContrato() >
+ct1 -- rec1 : 3.1: contrato criado (RF09) <
+rec1 -- ct1 : 4: vincularServico() >
+ct1 -- pg1 : 4.1: registrarPagamento() >
+pg1 -- ct1 : 4.2: pagamento registrado (RF10) <
+ct1 -- rec1 : 4.3: serviços vinculados <
+
+rec1 -- cov1 : 5: solicita destinação de cova >
+cov1 -- auth1 : 5.1: validarPermissao() >
+auth1 -- cov1 : 5.2: permitido <
+cov1 -- cova1 : 6: consultarDisponiveis() >
+cova1 -- cov1 : 6.1: lista de covas livres (RF11) <
+cov1 -- cova1 : 7: reservar() >
+cova1 -- cov1 : 7.1: cova reservada <
+cov1 -- tum1 : 8: registrarEntrada() >
+tum1 -- cov1 : 8.1: túmulo localizado (RF12) <
+cov1 -- rec1 : 9: cova e túmulo confirmados <
+
+note bottom of cova1
+  Alternativa "Sem cova disponível":
+  a mensagem 6.1 retorna lista vazia e o fluxo
+  termina em 9 com "sem cova disponível".
+end note
+@enduml

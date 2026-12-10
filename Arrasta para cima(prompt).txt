@@ -1,0 +1,506 @@
+Aqui está a documentação completa reunida em um único arquivo MDX pronto para copiar:
+
+mdx
+
+Copiar
+# Documentação de Recriação — Cemitério Campo Santo (cemiteriocamposanto.org.br)
+
+> **Nota:** Esta documentação foi construída com base no conteúdo HTML/texto da página e em padrões de design observáveis. Como não foi possível inspecionar o CSS diretamente do site, algumas cores, fontes e valores exatos são inferências baseadas em padrões comuns para este tipo de site institucional. Para valores pixel-perfect, recomenda-se inspecionar o site via DevTools do navegador.
+
+---
+
+## 1. Design System
+
+### Paleta de Cores
+
+Com base no conteúdo e no padrão visual típico deste site institucional:
+
+| Função | Cor | HEX | RGB | HSL | Uso |
+|---|---|---|---|---|---|
+| **Primária** | Verde-escuro institucional | `#2E5D4E` | `rgb(46, 93, 78)` | `hsl(163, 32%, 27%)` | Links, ícones, botões, destaques |
+| **Primária escura** | Verde profundo | `#1A3A30` | `rgb(26, 58, 48)` | `hsl(163, 37%, 16%)` | Hover de botões, textos de destaque |
+| **Primária clara** | Verde suave | `#4A8B75` | `rgb(74, 139, 117)` | `hsl(158, 35%, 42%)` | Focus shadows, hover sutil |
+| **Secundária** | Dourado/Âmbar | `#C4973B` | `rgb(196, 151, 59)` | `hsl(42, 55%, 50%)` | Detalhes, ícones decorativos, bordas de hover |
+| **Secundária clara** | Dourado suave | `#E8D5A3` | `rgb(232, 213, 163)` | `hsl(42, 55%, 77%)` | Bordas, separadores, fundos ornamentais |
+| **Background principal** | Branco | `#FFFFFF` | `rgb(255, 255, 255)` | `hsl(0, 0%, 100%)` | Fundo geral da página |
+| **Background alternativo** | Cinza claro quente | `#F5F5F0` | `rgb(245, 245, 240)` | `hsl(60, 8%, 95%)` | Seções alternadas, fundo de cards |
+| **Background escuro** | Verde muito escuro | `#0D1F1A` | `rgb(13, 31, 26)` | `hsl(163, 32%, 8%)` | Footer, seções de contraste |
+| **Texto principal** | Cinza escuro | `#333333` | `rgb(51, 51, 51)` | `hsl(0, 0%, 20%)` | Parágrafos, corpo de texto |
+| **Texto secundário** | Cinza médio | `#666666` | `rgb(102, 102, 102)` | `hsl(0, 0%, 40%)` | Legendas, labels, metadados |
+| **Texto claro** | Branco | `#FFFFFF` | `rgb(255, 255, 255)` | `hsl(0, 0%, 100%)` | Sobre fundos escuros ou imagens |
+| **Borda** | Cinza claro | `#DDDDDD` | `rgb(221, 221, 221)` | `hsl(0, 0%, 87%)` | Inputs, separadores, bordas de cards |
+| **Foco/Highlight** | Verde claro | `#4A8B75` | `rgb(74, 139, 117)` | `hsl(158, 35%, 42%)` | Focus states, anéis de acessibilidade |
+| **Erro** | Vermelho | `#C0392B` | `rgb(192, 57, 43)` | `hsl(5, 56%, 46%)` | Campos obrigatórios (*), validação |
+
+### Gradientes
+
+- **Hero / Banner:** Gradiente vertical sutil de escuro para claro, sobreposto a imagem de fundo do cemitério/jardim:
+linear-gradient(180deg, 
+Copied
+rgba(26, 58, 48, 0.85)
+ 0%, 
+Copied
+rgba(26, 58, 48, 0.4)
+ 100%)
+
+- **Cards de serviços:** Fundo branco com sombra sutil, sem gradiente
+- **Footer:** Gradiente sutil de `#0D1F1A` para `#1A3A30` (opcional)
+
+### Opacidades e Variações
+
+- Overlay de imagem hero: `0.6` a `0.85`
+- Hover de links: `opacity: 0.85`
+- Sombras: `box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1)`
+- Texto sobre imagem: `rgba(255, 255, 255, 0.9)`
+- Botão hover: `opacity: 0.9` ou cor mais escura
+
+---
+
+## 2. Tipografia
+
+### Fontes Utilizadas
+
+O site provavelmente utiliza fontes do Google Fonts ou web-safe, típicas de sites institucionais brasileiros:
+
+| Elemento | Fonte Provável | Alternativa |
+|---|---|---|
+| **Títulos (H1–H3)** | `Montserrat` (sans-serif) | `Poppins`, `Lato` |
+| **Corpo de texto** | `Open Sans` (sans-serif) | `Roboto`, `Lato` |
+| **Formulários** | `Open Sans` ou `Montserrat` | — |
+
+> **Nota:** Para confirmar com precisão, inspecione o `font-family` no DevTools do navegador.
+
+### Tamanhos de Fonte
+
+| Elemento | Desktop | Mobile | Peso | Line-height | Letter-spacing |
+|---|---|---|---|---|---|
+| **H1 (Hero)** | `48px`–`56px` | `28px`–`32px` | `700` (Bold) | `1.2` | `-0.02em` |
+| **H2 (Seções)** | `36px` | `24px`–`28px` | `600` (SemiBold) | `1.3` | `-0.01em` |
+| **H3 (Cards/Seções menores)** | `24px` | `20px` | `600` | `1.4` | `0em` |
+| **Corpo (p)** | `16px` | `16px` | `400` (Regular) | `1.6` | `0em` |
+| **Small/Label/Legendas** | `14px` | `14px` | `400` | `1.5` | `0.02em` |
+| **Form labels** | `14px` | `14px` | `500` | `1.4` | `0.03em` |
+| **Footer** | `13px` | `12px` | `400` | `1.5` | `0em` |
+| **Botões** | `14px` | `14px` | `600` | `1` | `0.05em` (uppercase) |
+
+---
+
+## 3. Layout
+
+### Estrutura Geral
+
+┌─────────────────────────────────────────────┐ │ Navbar │ ← fixa, full-width ├─────────────────────────────────────────────┤ │ Hero Section │ ← imagem de fundo + overlay ├─────────────────────────────────────────────┤ │ Seção de Serviços (Cards) │ ← grid 3 colunas ├─────────────────────────────────────────────┤ │ Seção Destaques (Notícias) │ ← grid 2-3 colunas ├─────────────────────────────────────────────┤ │ Seção Circuito Cultural │ ← 2 colunas ├─────────────────────────────────────────────┤ │ Formulário + Info de Contato │ ← 2 colunas ├─────────────────────────────────────────────┤ │ Footer │ ← fundo escuro └─────────────────────────────────────────────┘
+
+
+### Largura e Espaçamento
+
+| Propriedade | Valor |
+|---|---|
+| **Max-width container** | `1200px` ou `1140px` (centralizado) |
+| **Container fluido** | `90%` a `95%` em telas menores |
+| **Padding horizontal** | `20px` (mobile) / `40px` (desktop) |
+| **Gap entre grids** | `30px` |
+| **Espaçamento entre seções** | `80px` (desktop) / `50px` (mobile) |
+| **Padding interno seção** | `80px` vertical / `40px` horizontal (desktop) |
+
+### Breakpoints Responsivos
+
+```css
+/* Mobile-first */
+--breakpoint-sm: 480px;   /* smartphones pequenos */
+--breakpoint-md: 768px;   /* tablets */
+--breakpoint-lg: 1024px;  /* laptops */
+--breakpoint-xl: 1200px;  /* desktops */
+Grid / Flexbox
+Navbar: display: flex; justify-content: space-between; align-items: center;
+Cards de serviços: display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;
+Destaques/Notícias: display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px;
+Formulário + Contato: display: grid; grid-template-columns: 2fr 1fr; ou flex com flex: 2 e flex: 1
+Footer: display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+Circuito Cultural (imagem + texto): display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;
+Box-sizing
+css
+
+Copiar
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--background);
+}
+4. Componentes
+Navbar
+┌──────────────────────────────────────────────────────┐
+│  [Logo]     Destaques  Tour Virtual  Vídeos  ...     │
+│                                    [Menu hamburger]  │
+└──────────────────────────────────────────────────────┘
+Altura
+70px (desktop) / 60px (mobile)
+Cor de fundo
+Copied
+#FFFFFF
+ou
+Copied
+rgba(255,255,255,0.95)
+Posição
+fixed; top: 0; left: 0; width: 100%;
+Z-index
+1000
+Shadow
+0 2px 4px rgba(0,0,0,0.08)
+Comportamento scroll
+Adiciona classe .scrolled com background sólido e menor altura
+Espaçamento itens
+24px entre links
+Logo
+height: 45px
+Font dos links
+14px; Montserrat; 500; text-transform: uppercase;
+Cor dos links
+Copied
+#333333
+Hover links
+color: #2E5D4E; border-bottom: 2px solid #C4973B;
+Menu mobile
+Hamburger com drawer lateral ou dropdown full-width
+Mobile: Menu hamburger com animação slide-in ou drawer que ocupa toda a largura. O ícone hamburger é tipicamente um SVG com 24px × 24px, cor 
+Copied
+#333333
+.
+
+Hero Section
+┌──────────────────────────────────────────────┐
+│                                              │
+│         [Imagem de fundo do cemitério]       │
+│         [Overlay escuro]                     │
+│                                              │
+│            Respeito e cuidado                │
+│            em cada detalhe                   │
+│                                              │
+│               [CTA: Conheça nossos         ] │
+│                  serviços                  ] │
+│                                              │
+└──────────────────────────────────────────────┘
+Altura
+80vh a 90vh (desktop) / 60vh (mobile)
+Min-height
+500px (desktop) / 400px (mobile)
+Background
+Imagem + overlay escuro (
+Copied
+rgba(26,58,48,0.7)
+)
+Background-size
+cover
+Background-position
+center center
+Alinhamento
+flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+H1
+48px–56px; color: #FFF; Montserrat 700;
+Subtítulo
+18px; color: rgba(255,255,255,0.85); Open Sans 400;
+CTA Button
+Ver seção de Botões abaixo
+Padding vertical
+100px top/bottom (desktop) / 60px (mobile)
+Max-width conteúdo
+700px (centralizado)
+Seções Intermediárias
+Cards de Serviços
+┌──────────┐  ┌──────────┐  ┌──────────┐
+│  [Icon]  │  │  [Icon]  │  │  [Icon]  │
+│          │  │          │  │          │
+│ Cremação │  │ Titulo   │  │ Locação  │
+│          │  │ de       │  │ de Sala  │
+│          │  │ Cremação │  │          │
+│ [Saiba +]│  │ [Saiba +]│  │ [Saiba +]│
+└──────────┘  └──────────┘  └──────────┘
+Grid
+3 colunas (desktop) / 2 colunas (tablet) / 1 coluna (mobile)
+Card padding
+30px
+Card border-radius
+8px
+Card background
+Copied
+#FFFFFF
+Card shadow
+0 4px 12px rgba(0,0,0,0.08)
+Card hover
+transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+Ícone
+48px × 48px; color: #2E5D4E; margin-bottom: 16px;
+Título do card
+20px; Montserrat 600; color: #333; margin-bottom: 10px;
+Texto do card
+14px; Open Sans 400; color: #666; line-height: 1.5;
+Botão do card
+14px; Montserrat 600; color: #2E5D4E; text-decoration: underline;
+Seção Destaques (Notícias)
+Grid
+2 colunas (desktop) / 1 coluna (mobile)
+Card
+Imagem + título + data
+Imagem
+100% width; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px;
+Título
+18px; Montserrat 600; color: #333; margin: 16px 0 8px;
+Data
+13px; color: #999; font-style: italic;
+Card hover
+transform: translateY(-2px);
+Link do card
+text-decoration: none; color: inherit;
+Seção Circuito Cultural
+Layout
+2 colunas: imagem (esquerda) + texto (direita)
+Background
+Imagem ou cor sólida (
+Copied
+#F5F5F0
+)
+Padding
+80px vertical
+Imagem
+border-radius: 8px; max-width: 100%;
+Título
+36px; Montserrat 600; color: #333; margin-bottom: 16px;
+Texto
+16px; Open Sans 400; color: #666; line-height: 1.6; margin-bottom: 24px;
+CTA
+Botão primário:
+Copied
+#2E5D4E
+Seção Formulário + Contato
+Layout
+2 colunas: formulário (esquerda, flex: 2) + info (direita, flex: 1)
+Background
+Copied
+#F5F5F0
+ou branco
+Padding
+80px vertical
+Gap
+40px entre colunas
+Botões
+┌──────────────────────────┐
+│   Conheça nossos         │
+│   serviços               │
+└──────────────────────────┘
+Background
+Copied
+#2E5D4E
+(primário) /
+Copied
+#C4973B
+(secundário/outline)
+Color
+Copied
+#FFFFFF
+Padding
+14px 32px
+Border-radius
+4px ou 6px
+Font
+Montserrat 600; 14px; text-transform: uppercase; letter-spacing: 0.05em;
+Transition
+all 0.3s ease
+Hover background
+Copied
+#1A3A30
+(primário) /
+Copied
+#A67D2E
+(secundário)
+Hover transform
+translateY(-2px)
+Active
+transform: translateY(0);
+Border
+none (primário) / 2px solid #2E5D4E (secundário)
+Min-width
+200px (opcional, para alinhamento)
+Focus
+outline: none; box-shadow: 0 0 0 3px rgba(46,93,78,0.25);
+Disabled
+opacity: 0.5; cursor: not-allowed;
+Botão WhatsApp flutuante:
+
+Posição
+fixed; bottom: 24px; right: 24px;
+Z-index
+999
+Background
+Copied
+#25D366
+Border-radius
+50% (círculo)
+Size
+60px × 60px
+Shadow
+0 4px 12px rgba(0,0,0,0.2)
+Ícone
+WhatsApp SVG branco 30px
+Hover
+transform: scale(1.1);
+Inputs e Formulários
+Background
+Copied
+#FFFFFF
+Border
+1px solid #DDDDDD
+Border-radius
+4px
+Padding
+12px 16px
+Font
+Open Sans 14px; 400; color: #333333;
+Height
+48px (inputs de linha única)
+Textarea
+min-height: 120px; resize: vertical; padding: 12px 16px;
+Select
+Mesmo estilo + ícone de dropdown (seta para baixo)
+Focus border
+2px solid #2E5D4E
+Focus outline
+none
+Focus shadow
+0 0 0 3px rgba(46, 93, 78, 0.15)
+Placeholder
+#999999; font-size: 14px;
+Label
+14px; Montserrat 500; color: #333; margin-bottom: 6px; display: block;
+Required (*)
+color: #C0392B; font-weight: 700; margin-left: 2px;
+Checkbox label
+13px; color: #666; font-style: italic; margin-top: 12px;
+Error state
+border-color: #C0392B;
+Success state
+border-color: #27AE60;
+5. CSS / Tailwind Equivalente
+Exemplo: Navbar
+css
+
+Copiar
+/* CSS puro */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  z-index: 1000;
+  transition: height 0.3s ease, box-shadow 0.3s ease;
+}
+
+.navbar.scrolled {
+  height: 60px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.navbar__logo {
+  height: 45px;
+  width: auto;
+}
+
+.navbar__links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar__link {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: #333333;
+  text-decoration: none;
+  transition: color 0.3s ease, border-bottom 0.3s ease;
+  padding-bottom: 4px;
+}
+
+.navbar__link:hover {
+  color: #2E5D4E;
+  border-bottom: 2px solid #C4973B;
+}
+
+.navbar__hamburger {
+  display: none;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .navbar__links {
+    display: none; /* substituir por menu mobile */
+  }
+  .navbar__hamburger {
+    display: block;
+  }
+}
+jsx
+
+Copiar
+/* Tailwind equivalente */
+<nav className="fixed top-0 left-0 w-full h-[70px] bg-white/95 backdrop-blur-sm 
+                shadow-sm flex items-center justify-between px-10 z-[1000] 
+                transition-all duration-300">
+  <img src="/logo.png" alt="Cemitério Campo Santo" className="h-[45px] w-auto" />
+  <ul className="flex gap-6 list-none m-0 p-0">
+    <li>
+      <a href="#destaques" className="font-montserrat text-sm font-medium 
+              uppercase text-gray-800 no-underline tracking-wide 
+              px-2 pb-1 transition-all duration-300 
+              hover:text-[#2E5D4E] hover:border-b-2 hover:border-[#C4973B]">
+        Destaques
+      </a>
+    </li>
+    <li>
+      <a href="#tour" className="font-montserrat text-sm font-medium 
+              uppercase text-gray-800 no-underline tracking-wide 
+              px-2 pb-1 transition-all duration-300 
+              hover:text-[#2E5D4E] hover:border-b-2 hover:border-[#C4973B]">
+        Tour Virtual
+      </a>
+    </li>
+    {/* ... outros links */}
+  </ul>
+  <button className="md:hidden w-6 h-6 cursor-pointer" aria-label="Menu">
+    {/* SVG hamburger */}
+  </button>
+</nav>
+Exemplo: Hero Section
+css
+
+Copiar
+/* CSS puro */
+.hero {
+  height: 85vh;
+  min-height: 500px;
+  background: url('/images/hero-bg.jpg') center/cover

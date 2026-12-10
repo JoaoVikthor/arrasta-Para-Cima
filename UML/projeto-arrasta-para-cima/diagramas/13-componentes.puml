@@ -1,0 +1,82 @@
+' Seção 13 — Diagrama de Componentes
+' Sistema Arrasta Para Cima — módulos do RNF07 expostos como componentes
+' com interfaces providas e requeridas.
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam ComponentBackgroundColor #eef2fb
+skinparam ComponentBorderColor #5b6b8c
+skinparam ComponentFontColor #1f2937
+skinparam PackageBackgroundColor #f8fafc
+skinparam PackageBorderColor #5b6b8c
+skinparam PackageFontColor #1f2937
+skinparam DatabaseBackgroundColor #eef2fb
+skinparam DatabaseBorderColor #5b6b8c
+skinparam DatabaseFontColor #1f2937
+skinparam InterfaceBackgroundColor #ffffff
+skinparam InterfaceBorderColor #5b6b8c
+skinparam InterfaceFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+
+title Diagrama de Componentes — Sistema Arrasta Para Cima\nFunerária e Cemitério Particular Santa Luzia
+
+package "br.com.santaluzia.arrastaparacima" as raiz {
+
+  [Interface Web da Recepção] as uiRec
+  [Interface Web do Coveiro] as uiCov
+
+  interface "IAutenticacao" as iAuth
+  interface "IAtendimento" as iAtend
+  interface "IFinanceiro" as iFin
+  interface "ICemiterio" as iCem
+  interface "IPersistencia" as iPers
+
+  [Componente de Autenticação] as compAuth
+  [Componente de Atendimento] as compAtend
+  [Componente Financeiro] as compFin
+  [Componente de Cemitério] as compCem
+  [Componente de Persistência] as compPers
+
+  database "Banco de Dados" as bd
+}
+
+' Interfaces consomeadas pelas interfaces web
+uiRec ..> iAuth : <<use>>
+uiRec ..> iAtend : <<use>>
+uiRec ..> iFin : <<use>>
+uiCov ..> iAuth : <<use>>
+uiCov ..> iCem : <<use>>
+
+' Cada interface é provida pelo seu componente
+iAuth -- compAuth
+iAtend -- compAtend
+iFin -- compFin
+iCem -- compCem
+iPers -- compPers
+
+' Dependências entre componentes (espelham o Diagrama de Pacotes)
+compAtend ..> compFin : <<import>>
+compCem ..> compAtend : <<access>>
+compAuth ..> compPers : <<access>>
+compAtend ..> compPers : <<access>>
+compFin ..> compPers : <<access>>
+compCem ..> compPers : <<access>>
+compPers ..> bd : <<connect>>
+
+note bottom of raiz
+  RNF07 — modularidade: os componentes espelham
+  os pacotes autenticacao, recepcao.atendimento,
+  recepcao.financeiro, cemiterio e persistencia.
+end note
+
+note right of compPers
+  RNF06 — o Componente de Persistência
+  concentra o acesso ao banco e o
+  backup diário dos registros.
+end note
+@enduml

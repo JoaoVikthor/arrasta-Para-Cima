@@ -1,0 +1,78 @@
+' Seção 9 — Diagrama de Atividades — Módulo do Coveiro
+' Restrição: modelar apenas o Módulo do Coveiro (Gerenciamento do Cemitério)
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam linetype ortho
+skinparam ActivityBackgroundColor #eef2fb
+skinparam ActivityBorderColor #5b6b8c
+skinparam ActivityFontColor #1f2937
+skinparam ActivityDiamondBackgroundColor #dfe5fb
+skinparam ActivityDiamondBorderColor #5b6b8c
+skinparam ActivityDiamondFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+
+title Atividades — Módulo do Coveiro (Gerenciamento do Cemitério)
+
+|Coveiro|
+start
+:Login do Coveiro (RF01);
+:Digita login e senha;
+
+while (Credenciais válidas?) is (Não)
+  :Exibe erro de autenticação;
+  :Digita login e senha novamente;
+endwhile (Sim)
+
+repeat
+  |Sistema Arrasta Para Cima|
+  :Exibe menu Gerenciamento do Cemitério;
+
+  if (Consultar Covas Disponíveis? RF11) then (Sim)
+    :Lista covas com disponivel = true;
+    |Coveiro|
+    if (Registrar entrada de túmulo? RF12) then (Sim)
+      :Preenche dados do túmulo;
+      |Sistema Arrasta Para Cima|
+      :registrarEntrada() e salvar;
+    else (Não)
+    endif
+  elseif (Procurar Registro de Túmulos? RF13) then (Sim)
+    |Coveiro|
+    :Informa nome ou localização;
+    |Sistema Arrasta Para Cima|
+    :pesquisarRegistro() e exibe detalhes;
+  elseif (Registrar Manutenção? RF14) then (Sim)
+    |Coveiro|
+    :Preenche data, tipo, descrição e local;
+    |Sistema Arrasta Para Cima|
+    :registrarManutencao() e salvar;
+  else (Registrar Exumação — RF15)
+    |Coveiro|
+    :Seleciona o túmulo;
+    |Sistema Arrasta Para Cima|
+    :Verifica prazo e elegibilidade;
+    if (Elegível para exumação?) then (Não)
+      |Coveiro|
+      :Exibe motivo da inelegibilidade;
+      stop
+    else (Sim)
+    endif
+    |Coveiro|
+    :Confirma a exumação;
+    |Sistema Arrasta Para Cima|
+    :registrarExumacao() e atualizarStatus();
+  endif
+
+  :Confirma a operação realizada;
+repeat while (Realizar outra operação?) is (Sim) else (Não)
+
+|Coveiro|
+:Encerra a sessão;
+stop
+@enduml

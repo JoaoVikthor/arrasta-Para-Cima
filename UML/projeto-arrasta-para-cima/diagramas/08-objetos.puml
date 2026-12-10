@@ -1,0 +1,137 @@
+' Seção 8 — Diagrama de Objetos
+' Retrato concreto em tempo de execução coerente com o Diagrama de Classes
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam ObjectBackgroundColor #eef2fb
+skinparam ObjectBorderColor #5b6b8c
+skinparam ObjectFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+skinparam linetype ortho
+
+title Diagrama de Objetos — Sistema Arrasta Para Cima
+
+object "rec1 : Recepcionista" as rec1 {
+  id = 101
+  nome = "João Victor Peixoto Marques"
+  login = "joao.rec"
+  perfil = "Recepcionista"
+  turno = "Manhã (08h–14h)"
+}
+
+object "cov1 : Coveiro" as cov1 {
+  id = 205
+  nome = "Carlos Andrade Lima"
+  login = "carlos.cov"
+  perfil = "Coveiro"
+  setorResponsavel = "Quadra B"
+}
+
+object "cli1 : Cliente" as cli1 {
+  id = 3001
+  nome = "Ana Luiza Silva de Paulo"
+  cpf = "123.456.789-00"
+  telefone = "(94) 99999-0001"
+  endereco = "Av. Santa Luzia, 1200"
+}
+
+object "pl1 : PlanoFunerario" as pl1 {
+  id = 401
+  nome = "Plano Santa Luzia - Padrão"
+  descricao = "Sepultamento completo"
+  valorMensal = 89.90
+  servicosInclusos = "Transporte, velório, sepultamento"
+}
+
+object "ct1 : Contrato" as ct1 {
+  id = 5001
+  numero = "CTR-2026-0042"
+  dataInicio = 2026-03-01
+  status = "Ativo"
+  valorTotal = 5394.00
+}
+
+object "pg1 : Pagamento" as pg1 {
+  id = 6001
+  dataPagamento = 2026-12-01
+  valor = 89.90
+  formaPagamento = "Pix"
+  status = "Quitado"
+}
+
+object "ob1 : Obito" as ob1 {
+  id = 7001
+  nomeFalecido = "Sebastião Ferreira Neto"
+  cpfFalecido = "987.654.321-00"
+  dataMorte = 2026-12-02
+  idade = 74
+  crmMedicoLegista = "CRM-PA 12345"
+}
+
+object "vel1 : Velorio" as vel1 {
+  id = 7101
+  data = 2026-12-03
+  horario = 18:00
+  localTipo = "Funerária"
+  endereco = "Rua da Paz, 45"
+}
+
+object "proc1 : ProcedimentoFinal" as proc1 {
+  id = 7201
+  tipo = "Sepultamento"
+  dataHora = 2026-12-04 10:00
+  status = "Agendado"
+}
+
+object "cova1 : Cova" as cova1 {
+  id = 8001
+  quadra = "B"
+  lote = "12"
+  numero = 7
+  disponivel = false
+}
+
+object "tum1 : Tumulo" as tum1 {
+  id = 8101
+  codigoLocalizacao = "B-12-07"
+  dataEntrada = 2026-12-04
+  status = "Ocupado"
+}
+
+object "man1 : Manutencao" as man1 {
+  id = 8201
+  data = 2026-11-20
+  tipo = "Reparo de jazigo"
+  descricao = "Recomposição da laje"
+  local = "Quadra B, lote 12"
+}
+
+' --- Links com rótulos coerentes com as multiplicidades da Fase 2 ---
+rec1 "1" -- "0..*" cli1 : cadastra >
+rec1 "1" -- "0..*" ct1 : negocia >
+rec1 "1" -- "0..*" ob1 : registra >
+
+cov1 "1" -- "0..*" cova1 : gerencia >
+
+cli1 "1" -- "0..*" ct1 : assina >
+ct1 "1" -- "0..*" pl1 : detalha >
+ct1 "1" *-- "1..*" pg1 : composto por >
+
+ob1 "1" -- "0..1" vel1 : origina >
+ob1 "1" -- "1" proc1 : conclui >
+
+cova1 "1" -- "0..*" tum1 : contém >
+proc1 "1" -- "0..*" cova1 : destina >
+tum1 "0..*" -- "0..1" ob1 : recebe >
+tum1 "1" -- "0..*" man1 : requer >
+
+note bottom of cova1
+  disponivel = false porque a cova foi
+  reservada para o sepultamento proc1.
+end note
+@enduml

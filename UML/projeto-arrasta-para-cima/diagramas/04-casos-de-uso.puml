@@ -1,0 +1,87 @@
+' Seção 4 — Diagrama de Casos de Uso
+' Sistema Arrasta Para Cima — Funerária e Cemitério Particular Santa Luzia
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam ActorBackgroundColor #eef2fb
+skinparam ActorBorderColor #5b6b8c
+skinparam ActorFontColor #1f2937
+skinparam UseCaseBackgroundColor #eef2fb
+skinparam UseCaseBorderColor #5b6b8c
+skinparam UseCaseFontColor #1f2937
+skinparam RectangleBackgroundColor #f8fafc
+skinparam RectangleBorderColor #5b6b8c
+skinparam RectangleFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+title Diagrama de Casos de Uso — Sistema Arrasta Para Cima\nFunerária e Cemitério Particular Santa Luzia
+
+left to right direction
+
+actor "Recepcionista" as rec
+actor "Coveiro" as cov
+
+rectangle "Sistema Arrasta Para Cima" as sistema {
+
+  ' Casos de uso da Recepcionista
+  usecase "Autenticar Usuário (RF01)" as UC01
+  usecase "Registrar Óbito (RF02)" as UC02
+  usecase "Registrar Velório (RF03)" as UC03
+  usecase "Registrar Transporte (RF04)" as UC04
+  usecase "Registrar Preparação de Corpos (RF05)" as UC05
+  usecase "Registrar Sepultamento ou Cremação (RF06)" as UC06
+  usecase "Gerenciar Clientes (RF07)" as UC07
+  usecase "Gerenciar Planos (RF08)" as UC08
+  usecase "Gerenciar Contratos (RF09)" as UC09
+  usecase "Controlar Pagamentos (RF10)" as UC10
+
+  ' Casos de uso do Coveiro
+  usecase "Consultar Covas Disponíveis (RF11)" as UC11
+  usecase "Registrar Entrada e Localização de Túmulos (RF12)" as UC12
+  usecase "Pesquisar Registro de Túmulos (RF13)" as UC13
+  usecase "Registrar Manutenção (RF14)" as UC14
+  usecase "Registrar Exumação de Corpos (RF15)" as UC15
+}
+
+' --- Relacionamentos da Recepcionista ---
+rec --> UC01
+rec --> UC02
+rec --> UC03
+rec --> UC04
+rec --> UC05
+rec --> UC06
+rec --> UC07
+rec --> UC08
+rec --> UC09
+rec --> UC10
+
+' --- Relacionamentos do Coveiro ---
+cov --> UC01
+cov --> UC11
+cov --> UC12
+cov --> UC13
+cov --> UC14
+cov --> UC15
+
+' --- Relacionamentos semânticos <<include>> / <<extend>> ---
+UC06 ..> UC02 : <<include>>\n(óbito é pré-condição
+  do sepultamento/cremação)
+UC09 ..> UC10 : <<include>>
+UC07 ..> UC08 : <<extend>>
+UC12 ..> UC11 : <<extend>>\n(registrar entrada de
+  túmulo após consultar cova)
+UC15 ..> UC13 : <<extend>>\n(exumação após pesquisar
+  o registro do túmulo)
+
+note bottom of sistema
+  Os 15 Requisitos Funcionais (RF01–RF15)
+  estão cobertos pelos casos de uso acima.
+end note
+@enduml

@@ -1,0 +1,83 @@
+' Seção 7 — Diagrama de Pacotes (RNF07 — modularidade; RNF06 — persistência)
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam PackageBackgroundColor #f8fafc
+skinparam PackageBorderColor #5b6b8c
+skinparam PackageFontColor #1f2937
+skinparam ComponentBackgroundColor #eef2fb
+skinparam ComponentBorderColor #5b6b8c
+skinparam ComponentFontColor #1f2937
+skinparam DatabaseBackgroundColor #eef2fb
+skinparam DatabaseBorderColor #5b6b8c
+skinparam DatabaseFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+
+title Diagrama de Pacotes — Sistema Arrasta Para Cima
+
+package "br.com.santaluzia.arrastaparacima" as raiz {
+
+  package "autenticacao" as pacAuth {
+    [Usuario]
+    [PerfilAcesso]
+    [Recepcionista]
+    [Coveiro]
+  }
+
+  package "recepcao" as pacRec {
+
+    package "atendimento" as pacAtend {
+      [Obito]
+      [Velorio]
+      [Transporte]
+      [PreparacaoCorpo]
+      [ProcedimentoFinal]
+    }
+
+    package "financeiro" as pacFin {
+      [Cliente]
+      [PlanoFunerario]
+      [Contrato]
+      [Pagamento]
+    }
+  }
+
+  package "cemiterio" as pacCem {
+    [Cova]
+    [Tumulo]
+    [Manutencao]
+    [Exumacao]
+  }
+
+  package "persistencia" as pacPers {
+    database "Banco de Dados" as bd
+    [BackupDiario]
+  }
+}
+
+' --- Dependências entre módulos ---
+pacAuth ..> pacPers : <<access>>
+pacRec ..> pacAuth : <<import>>
+pacCem ..> pacAuth : <<import>>
+pacRec ..> pacPers : <<access>>
+pacCem ..> pacPers : <<access>>
+pacAtend ..> pacFin : <<import>>
+pacCem ..> pacAtend : <<access>>
+
+note bottom of pacPers
+  RNF06 — persistência com backup diário
+  de todos os módulos.
+end note
+
+note right of pacAuth
+  RNF07 — os módulos autenticacao,
+  recepcao.atendimento, recepcao.financeiro
+  e cemiterio cumprem a exigência de
+  modularidade do sistema.
+end note
+@enduml

@@ -1,0 +1,91 @@
+' Seção 11 — Diagrama de Sequência
+' Fluxo integrado: Atendimento de Óbito, Contratação e Destinação de Cova
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam DefaultFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam ParticipantBackgroundColor #eef2fb
+skinparam ParticipantBorderColor #5b6b8c
+skinparam ParticipantFontColor #1f2937
+skinparam SequenceLifeLineBorderColor #5b6b8c
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+skinparam BoxBackgroundColor #f8fafc
+skinparam BoxBorderColor #5b6b8c
+
+title Sequência — Atendimento de Óbito, Contratação e Destinação de Cova
+
+actor Recepcionista as rec
+participant "SistemaAutenticacao" as auth
+participant "Obito" as ob
+participant "Contrato" as ct
+participant "Pagamento" as pg
+participant "Coveiro" as cov
+participant "Cova" as cova
+participant "Tumulo" as tum
+
+rec -> auth: autenticar()
+activate auth
+auth --> rec: perfilRecepcionista()
+deactivate auth
+
+group Bloco 1 — Registro do óbito
+  rec -> ob: registrarObito()
+  activate ob
+  ob --> rec: óbito registrado (RF02)
+  deactivate ob
+end
+
+group Bloco 2 — Contratação e pagamento
+  rec -> ct: criarContrato()
+  activate ct
+  ct --> rec: contrato criado (RF09)
+  deactivate ct
+  rec -> ct: vincularServico()
+  activate ct
+  ct -> pg: registrarPagamento()
+  activate pg
+  pg --> ct: pagamento registrado (RF10)
+  deactivate pg
+  ct --> rec: serviços vinculados
+  deactivate ct
+end
+
+group Bloco 3 — Destinação de cova e túmulo
+  rec -> cov: solicita destinação de cova
+  activate cov
+  cov -> auth: validarPermissao()
+  activate auth
+  auth --> cov: permitido
+  deactivate auth
+  cov -> cova: consultarDisponiveis()
+  activate cova
+  cova --> cov: lista de covas livres (RF11)
+  deactivate cova
+
+  alt [Cova disponível]
+    cov -> cova: reservar()
+    activate cova
+    cova --> cov: cova reservada
+    deactivate cova
+    cov -> tum: registrarEntrada()
+    activate tum
+    tum --> cov: túmulo localizado (RF12)
+    deactivate tum
+    cov --> rec: cova e túmulo confirmados
+  else [Sem cova disponível]
+    cov --> rec: sem cova disponível para destinação
+  end
+  deactivate cov
+end
+
+note over rec, tum
+  Fluxo crítico do sistema: do registro do óbito
+  à destinação da cova, com os nomes exatos
+  dos métodos do Diagrama de Classes.
+end note
+@enduml

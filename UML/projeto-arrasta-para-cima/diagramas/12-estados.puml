@@ -1,0 +1,62 @@
+' Seção 12 — Diagrama de Máquina de Estados
+' Sistema Arrasta Para Cima — ciclos de vida da Cova, do Túmulo e do Contrato
+' (RF11–RF15 do módulo Cemitério e RF09–RF10 do módulo Financeiro)
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam StateBackgroundColor #eef2fb
+skinparam StateBorderColor #5b6b8c
+skinparam StateFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+
+title Diagrama de Máquina de Estados — Sistema Arrasta Para Cima\nFunerária e Cemitério Particular Santa Luzia
+
+state "Ciclo de Vida da Cova" as stCova {
+  [*] --> Livre : consultarDisponiveis() [RF11]
+  Livre --> Reservada : reservar()
+  Reservada --> Ocupada : registrarEntrada() [RF12]
+  Ocupada --> Livre : exumação realizada [RF15]
+  Livre --> EmManutencao : registrarManutencao() [RF14]
+  Ocupada --> EmManutencao : registrarManutencao() [RF14]
+  EmManutencao --> Livre : manutenção concluída
+}
+
+state "Ciclo de Vida do Túmulo" as stTumulo {
+  [*] --> Registrado : registrarEntrada() [RF12]
+  Registrado --> Ativo : localização confirmada
+  Ativo --> EmManutencaoT : registrarManutencao() [RF14]
+  EmManutencaoT --> Ativo : manutenção concluída
+  Ativo --> Exumado : registrarExumacao() [RF15]
+  Exumado --> [*]
+}
+
+state "Ciclo de Vida do Contrato" as stContrato {
+  [*] --> Pendente : criarContrato() [RF09]
+  Pendente --> Ativo : vincularServico() [RF09]
+  Pendente --> Cancelado : contrato cancelado
+  Ativo --> Quitado : registrarPagamento() [RF10]
+  Ativo --> Cancelado : contrato cancelado
+  Quitado --> [*]
+  Cancelado --> [*]
+}
+
+stCova -[hidden]down-> stTumulo
+stTumulo -[hidden]down-> stContrato
+
+note bottom of stCova
+  A disponibilidade da cova (disponivel : boolean)
+  é consultada pela Recepção e pelo Coveiro;
+  a exumação devolve a cova ao estado Livre.
+end note
+
+note bottom of stContrato
+  O status do Contrato acompanha o Pagamento:
+  só vai para Quitado quando o pagamento
+  é registrado (RF10).
+end note
+@enduml

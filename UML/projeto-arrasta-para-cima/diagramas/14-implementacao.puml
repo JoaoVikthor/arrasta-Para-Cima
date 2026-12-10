@@ -1,0 +1,60 @@
+' Seção 14 — Diagrama de Implantação
+' Sistema Arrasta Para Cima — topologia física: estações dos usuários,
+' servidor de aplicação, servidor de banco de dados e backup diário (RNF06).
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam NodeBackgroundColor #f8fafc
+skinparam NodeBorderColor #5b6b8c
+skinparam NodeFontColor #1f2937
+skinparam ComponentBackgroundColor #eef2fb
+skinparam ComponentBorderColor #5b6b8c
+skinparam ComponentFontColor #1f2937
+skinparam DatabaseBackgroundColor #eef2fb
+skinparam DatabaseBorderColor #5b6b8c
+skinparam DatabaseFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+
+title Diagrama de Implantação — Sistema Arrasta Para Cima\nFunerária e Cemitério Particular Santa Luzia
+
+node "Estação da Recepção" as wsRec <<device>> {
+  artifact "Navegador Web (Recepção)" as navRec
+}
+
+node "Estação do Coveiro" as wsCov <<device>> {
+  artifact "Navegador Web (Coveiro)" as navCov
+}
+
+node "Servidor de Aplicação" as appSrv <<executionEnvironment>> {
+  artifact "Servidor Web (HTTPS :443)" as web
+  artifact "arrastaparacima.war" as war
+  war -down-> web
+}
+
+node "Servidor de Banco de Dados" as dbSrv <<executionEnvironment>> {
+  database "Banco de Dados (SQL)" as db
+  artifact "Backup Diário" as backup
+  backup -right-> db : cópia noturna [RNF06]
+}
+
+wsRec -down-> appSrv : HTTPS (443)
+wsCov -down-> appSrv : HTTPS (443)
+war -down-> dbSrv : JDBC (5432)
+
+note right of wsRec
+  RNF04 — interface web simples,
+  acessada por navegador, sem
+  instalação local.
+end note
+
+note bottom of dbSrv
+  RNF06 — backup diário dos registros
+  de todos os módulos; RNF05 —
+  integridade rastreável dos dados.
+end note
+@enduml
