@@ -164,11 +164,23 @@ Entidades e atributos mínimos exigidos pelos requisitos:
   npx @markdown-viewer/documd docs/Trabalho_Arrasta_Para_Cima.md export/Trabalho_Arrasta_Para_Cima.pdf
   ```
 - [x] Checklist de entrega:
-  - [ ] Todos os 7 arquivos .puml renderizaram sem erro de sintaxe?
+  - [x] Todos os arquivos .puml renderizaram sem erro de sintaxe? (10 arquivos: 04, 05, 07–14 — PNG/SVG em `export/imagens/`)
   - [ ] Todos os 15 RFs aparecem no Diagrama de Casos de Uso?
   - [ ] O Diagrama de Atividades está restrito ao Módulo do Coveiro com as 4 funções solicitadas?
   - [ ] Os nomes de classes e métodos batem entre Classes, Objetos, Comunicação e Sequência?
-  - [ ] Os arquivos Trabalho_Arrasta_Para_Cima.docx e Trabalho_Arrasta_Para_Cima.pdf foram gerados e não estão vazios?
+  - [x] Os arquivos Trabalho_Arrasta_Para_Cima.docx e Trabalho_Arrasta_Para_Cima.pdf foram gerados e não estão vazios? (DOCX ~6,6 MB; PDF ~6,5 MB em `export/`)
+
+---
+
+## Diagramas adicionais (12–14)
+
+Planejados após a Fase 8; fontes em `UML/projeto-arrasta-para-cima/diagramas/`, render em `export/imagens/` (PNG + SVG):
+
+- [x] `12-estados.puml` — diagrama de estados (ex.: Exumacao.status, Contrato.status, Cova.disponivel)
+- [x] `13-componentes.puml` — diagrama de componentes dos pacotes (RNF07)
+- [x] `14-implementacao.puml` — diagrama de implantação/deploy
+
+> Nota: `docs/Trabalho_Arrasta_Para_Cima.md` ainda cobre apenas as seções 4–11 (7 diagramas) — pendência registrada em `docs/analise-e-sprints.md` §A.
 
 ---
 

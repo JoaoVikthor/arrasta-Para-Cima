@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T02 · Dashboard Recepção — Arrasta Para Cima (wireframe)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap">
+<style>
+:root{
+  --c-primary:#2E5D4E;--c-primary-dark:#1A3A30;--c-primary-light:#4A8B75;
+  --c-secondary:#C4973B;--c-secondary-light:#E8D5A3;
+  --bg:#FFFFFF;--bg-alt:#F5F5F0;--bg-dark:#0D1F1A;
+  --text:#333333;--text-muted:#666666;--border:#DDDDDD;
+  --danger:#C0392B;--success:#27AE60;
+  --font-title:'Montserrat','Segoe UI',Arial,sans-serif;
+  --font-body:'Open Sans','Segoe UI',Arial,sans-serif;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --r-sm:4px;--r-md:6px;--r-lg:8px;--r-pill:999px;
+  --sh-1:0 2px 4px rgba(0,0,0,.08);--sh-2:0 4px 12px rgba(0,0,0,.08);--sh-3:0 8px 24px rgba(0,0,0,.12);
+  --sidebar-w:248px;--topbar-h:64px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:0;font-family:var(--font-body);font-size:16px;line-height:1.6;color:var(--text);background:var(--bg-alt)}
+a{color:var(--c-primary)}
+h1,h2,h3{font-family:var(--font-title)}
+.nav-toggle{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.muted{color:var(--text-muted)}
+.center{text-align:center}
+/* ---- topbar ---- */
+.topbar{position:sticky;top:0;height:var(--topbar-h);background:var(--bg);box-shadow:var(--sh-1);display:flex;align-items:center;gap:var(--sp-4);padding:0 var(--sp-5);z-index:70}
+.brand{display:flex;align-items:center;gap:var(--sp-3);text-decoration:none;color:var(--c-primary-dark);font-family:var(--font-title);font-weight:700;font-size:16px}
+.brand__mark{width:36px;height:36px;border-radius:50%;background:var(--c-primary);color:#fff;display:grid;place-items:center;font-size:13px;letter-spacing:.02em}
+.topbar__spacer{flex:1}
+.topbar__user{display:flex;align-items:center;gap:var(--sp-3);font-size:14px;color:var(--text-muted)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--c-secondary-light);color:#7A5A12;display:grid;place-items:center;font-family:var(--font-title);font-weight:600;font-size:13px}
+.menu-btn{display:none;width:40px;height:40px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg);align-items:center;justify-content:center;font-size:18px;cursor:pointer;color:var(--text)}
+/* ---- shell + sidebar ---- */
+.shell{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);min-height:calc(100vh - var(--topbar-h))}
+.sidebar{background:var(--c-primary-dark);color:rgba(255,255,255,.88);padding:20px 0;position:sticky;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));overflow-y:auto}
+.sidebar__label{font-family:var(--font-title);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);padding:12px 24px 6px}
+.sidebar__link{display:flex;align-items:center;gap:12px;padding:11px 24px;color:rgba(255,255,255,.88);text-decoration:none;font-size:14px;border-left:3px solid transparent;transition:background .2s ease}
+.sidebar__link .ico{width:20px;text-align:center;opacity:.85}
+.sidebar__link:hover{background:rgba(255,255,255,.06);border-left-color:var(--c-secondary)}
+.sidebar__link.is-active{background:rgba(255,255,255,.10);border-left-color:var(--c-secondary);color:#fff;font-weight:600}
+.sidebar__sep{height:1px;background:rgba(255,255,255,.12);margin:12px 24px}
+/* ---- conteudo ---- */
+.content{padding:var(--sp-6);max-width:1200px;width:100%}
+.screen-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-4);background:var(--bg);border:1px solid var(--border);border-left:6px solid var(--c-secondary);border-radius:var(--r-lg);padding:20px var(--sp-5);margin-bottom:var(--sp-5);box-shadow:var(--sh-1)}
+.screen-tag{font-family:var(--font-title);font-weight:700;font-size:20px;background:var(--c-primary);color:#fff;padding:6px 14px;border-radius:var(--r-sm);letter-spacing:.03em}
+.screen-head h1{font-size:24px;line-height:1.3;margin:0 0 4px;letter-spacing:-.01em}
+.screen-meta{margin:0;font-size:14px;color:var(--text-muted)}
+.screen-meta b{color:var(--c-primary-dark)}
+.screen-role{margin-left:auto}
+.screen-foot{margin-top:var(--sp-6);padding-top:20px;border-top:1px dashed var(--border);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.screen-foot__label{font-family:var(--font-title);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r-pill);background:var(--bg);border:1px solid var(--border);color:var(--c-primary);text-decoration:none;font-family:var(--font-title);font-size:13px;font-weight:600}
+.chip:hover{border-color:var(--c-primary);background:var(--bg-alt)}
+.chip b{color:var(--c-primary-dark)}
+/* ---- componentes ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 24px;border-radius:var(--r-sm);border:2px solid transparent;font-family:var(--font-title);font-size:14px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:all .3s ease;background:none}
+.btn--primary{background:var(--c-primary);color:#fff}
+.btn--primary:hover{background:var(--c-primary-dark);transform:translateY(-2px)}
+.btn--secondary{background:var(--c-secondary);color:#fff}
+.btn--secondary:hover{background:#A67D2E;transform:translateY(-2px)}
+.btn--outline{background:var(--bg);color:var(--c-primary);border-color:var(--c-primary)}
+.btn--outline:hover{background:var(--bg-alt);transform:translateY(-2px)}
+.btn--danger{background:var(--bg);color:var(--danger);border-color:var(--danger)}
+.btn--danger:hover{background:#FBE9E7;transform:translateY(-2px)}
+.btn--sm{min-height:34px;padding:6px 12px;font-size:12px;letter-spacing:.04em}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(46,93,78,.25)}
+.form-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.field{margin-bottom:var(--sp-4)}
+.label{display:block;font-family:var(--font-title);font-size:14px;font-weight:500;letter-spacing:.03em;color:var(--text);margin-bottom:6px}
+.req{color:var(--danger);font-weight:700;margin-left:2px}
+.input,.select,.textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 16px;font-family:var(--font-body);font-size:14px;color:var(--text);min-height:48px}
+.textarea{min-height:120px;resize:vertical}
+.input::placeholder,.textarea::placeholder{color:#999999}
+.input:focus,.select:focus,.textarea:focus{outline:none;border:2px solid var(--c-primary);box-shadow:0 0 0 3px rgba(46,93,78,.15)}
+.input--error{border-color:var(--danger)}
+.hint{font-size:13px;color:var(--text-muted);margin:6px 0 0}
+.err-msg{font-size:13px;color:var(--danger);margin:6px 0 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--sp-4)}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--sp-4)}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-5);box-shadow:var(--sh-2);margin-bottom:var(--sp-5)}
+.card__title{font-size:20px;font-weight:600;margin:0 0 var(--sp-4)}
+.card__sub{margin:-8px 0 var(--sp-4);font-size:14px;color:var(--text-muted)}
+.panel-grid{display:block}
+.panel-grid > *{margin-bottom:var(--sp-5)}
+.panel-grid .field{max-width:640px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:var(--sp-4)}
+.search{flex:1;max-width:360px;min-width:200px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--bg);box-shadow:var(--sh-2)}
+table.table{width:100%;min-width:560px;border-collapse:collapse;font-size:14px}
+.table th{background:var(--c-primary);color:#fff;font-family:var(--font-title);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:12px 14px;white-space:nowrap}
+.table td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+.table tbody tr:hover{background:var(--bg-alt)}
+.table tr:last-child td{border-bottom:none}
+.table .row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;padding:4px 10px;border-radius:var(--r-pill);font-family:var(--font-title);font-size:12px;font-weight:600;letter-spacing:.03em;border:1px solid transparent;white-space:nowrap}
+.badge--ok{background:#E4F3EA;color:#1E7A45;border-color:#B7E0C6}
+.badge--warn{background:#FBF2DE;color:#8A6516;border-color:#E8D5A3}
+.badge--err{background:#FBE9E7;color:#96281B;border-color:#EFC4BF}
+.badge--info{background:#E6F0EC;color:#2E5D4E;border-color:#C4DED5}
+.badge--muted{background:#EFEFEF;color:#555555;border-color:#DDDDDD}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-4);margin-bottom:var(--sp-5)}
+.stat{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 20px;box-shadow:var(--sh-2)}
+.stat__k{font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+.stat__v{font-family:var(--font-title);font-size:28px;font-weight:700;color:var(--c-primary-dark);line-height:1.2}
+.stat__d{font-size:13px;color:var(--text-muted)}
+.shortcut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.shortcut{display:block;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-5);text-decoration:none;color:inherit;box-shadow:var(--sh-2);transition:all .25s ease}
+.shortcut:hover{transform:translateY(-4px);box-shadow:var(--sh-3);border-color:var(--c-primary)}
+.shortcut__ico{width:48px;height:48px;border-radius:var(--r-md);background:var(--bg-alt);border:1px solid var(--border);display:grid;place-items:center;font-size:22px;margin-bottom:16px}
+.shortcut__title{display:block;font-family:var(--font-title);font-size:18px;font-weight:600;margin-bottom:6px}
+.shortcut__desc{margin:0;font-size:14px;color:var(--text-muted);line-height:1.5}
+.shortcut__go{display:inline-block;margin-top:14px;font-family:var(--font-title);font-size:13px;font-weight:600;color:var(--c-primary);text-decoration:underline}
+.alert{display:flex;gap:12px;padding:12px 16px;border-radius:var(--r-md);font-size:14px;border:1px solid;margin-bottom:var(--sp-4);align-items:flex-start}
+.alert--error{background:#FBE9E7;border-color:#EFC4BF;color:#96281B}
+.alert--info{background:#E6F0EC;border-color:#C4DED5;color:#2E5D4E}
+.alert--warn{background:#FBF2DE;border-color:#E8D5A3;color:#8A6516}
+.modal{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-3);max-width:520px;overflow:hidden}
+.modal__head{background:var(--c-primary);color:#fff;padding:14px 20px;font-family:var(--font-title);font-weight:600;font-size:16px;display:flex;justify-content:space-between;gap:12px}
+.modal__body{padding:20px;font-size:14px}
+.modal__foot{padding:16px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:12px;background:var(--bg-alt);flex-wrap:wrap}
+.modal-backdrop{background:rgba(13,31,26,.55);padding:32px 16px;border-radius:var(--r-lg);margin-bottom:var(--sp-5)}
+.check-list{display:grid;gap:10px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text)}
+.check input{margin-top:4px;accent-color:var(--c-primary);width:18px;height:18px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;margin:0}
+.kv dt{color:var(--text-muted)}
+.kv dd{margin:0;font-family:var(--font-title);font-weight:600;font-size:14px;color:var(--c-primary-dark)}
+.ph{border:1px dashed var(--border);background:repeating-linear-gradient(45deg,#F5F5F0,#F5F5F0 8px,#EFEFE8 8px,#EFEFE8 16px);border-radius:var(--r-md);display:grid;place-items:center;color:var(--text-muted);font-size:13px;padding:24px;text-align:center}
+.empty{border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--bg);padding:40px 24px;text-align:center;color:var(--text-muted);font-size:14px}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;font-family:var(--font-title);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
+/* ---- login (T01) ---- */
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:var(--sp-5) var(--sp-4);background:var(--bg-alt)}
+.login-card{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--border);border-top:6px solid var(--c-primary);border-radius:var(--r-lg);padding:32px;box-shadow:var(--sh-3)}
+.login-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.login-card h1{font-size:24px;margin:0 0 4px}
+/* ---- responsivo ---- */
+@media (max-width:1200px){.content{padding:var(--sp-5)}}
+@media (max-width:1024px){
+  :root{--sidebar-w:220px}
+  .content{padding:20px}
+  .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:768px){
+  .menu-btn{display:inline-flex}
+  .topbar__user .role{display:none}
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;top:var(--topbar-h);left:0;bottom:0;height:auto;width:264px;transform:translateX(-100%);transition:transform .25s ease;z-index:65}
+  .nav-toggle:checked ~ .shell .sidebar{transform:translateX(0);box-shadow:0 0 40px rgba(0,0,0,.35)}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  :root{--topbar-h:56px}
+  .content{padding:var(--sp-4)}
+  .topbar{padding:0 var(--sp-4);gap:var(--sp-3)}
+  .brand{font-size:14px;gap:8px}
+  .topbar__user .avatar{display:none}
+  .screen-head h1{font-size:20px}
+  .screen-tag{font-size:16px;padding:5px 10px}
+  .card__title{font-size:18px}
+  .stat__v{font-size:22px}
+  .form-actions{flex-direction:column}
+  .form-actions .btn{width:100%}
+  .screen-foot{gap:8px}
+}
+</style>
+</head>
+<body>
+<input type="checkbox" id="navtoggle" class="nav-toggle" aria-hidden="true">
+<header class="topbar"><label class="menu-btn" for="navtoggle" aria-label="Abrir menu lateral">☰</label><a class="brand" href="T02.html"><span class="brand__mark">AP</span>Arrasta Para Cima</a><span class="topbar__spacer"></span><div class="topbar__user"><span class="role">Recepcionista</span><span class="avatar">RC</span><a class="btn btn--sm btn--outline" href="T01.html">Sair</a></div></header>
+<div class="shell">
+<aside class="sidebar"><div class="sidebar__label">Atendimento</div><a class="sidebar__link is-active" href="T02.html"><span class="ico">▦</span>Dashboard Recepção</a><a class="sidebar__link" href="T03.html"><span class="ico">✚</span>Registrar Óbito</a><a class="sidebar__link" href="T04.html"><span class="ico">◷</span>Registrar Velório</a><a class="sidebar__link" href="T05.html"><span class="ico">⇄</span>Registrar Transporte</a><a class="sidebar__link" href="T06.html"><span class="ico">⚕</span>Preparação de Corpo</a><a class="sidebar__link" href="T07.html"><span class="ico">⚱</span>Sepultamento / Cremação</a><div class="sidebar__label">Financeiro</div><a class="sidebar__link" href="T08.html"><span class="ico">◉</span>Clientes</a><a class="sidebar__link" href="T09.html"><span class="ico">▤</span>Planos Funerários</a><a class="sidebar__link" href="T10.html"><span class="ico">✎</span>Contratos</a><a class="sidebar__link" href="T11.html"><span class="ico">$</span>Pagamentos</a><div class="sidebar__sep"></div><a class="sidebar__link" href="T01.html"><span class="ico">⏻</span>Sair da conta</a></aside>
+<main class="content">
+<div class="screen-head"><span class="screen-tag">T02</span><div><h1>Dashboard Recepção</h1><p class="screen-meta">Módulo Atendimento · Ator: Recepcionista · <b>RFs: RF01</b> · RNF04 (usabilidade)</p></div><span class="screen-role"><span class="badge badge--info">Recepcionista</span></span></div>
+
+<div class="stats"><div class="stat"><div class="stat__k">Atendimentos hoje</div><div class="stat__v">4</div><div class="stat__d">Óbitos registrados na data</div></div><div class="stat"><div class="stat__k">Óbitos no mês</div><div class="stat__v">12</div><div class="stat__d">Novembro/2026</div></div><div class="stat"><div class="stat__k">Contratos ativos</div><div class="stat__v">38</div><div class="stat__d">vigentes</div></div><div class="stat"><div class="stat__k">Pendências financeiras</div><div class="stat__v">5</div><div class="stat__d">pagamentos em atraso</div></div></div>
+<div class="card">
+  <h2 class="card__title">Atalhos de atendimento</h2>
+  <p class="card__sub">Fluxo do atendimento: óbito (T03) → velório/transporte/preparação → sepultamento (T07) → financeiro.</p>
+  <div class="shortcut-grid">
+<a class="shortcut" href="T03.html"><span class="shortcut__ico">✚</span><span class="shortcut__title">Registrar Óbito</span><p class="shortcut__desc">Dados do falecido, data da morte, idade e CRM do legista (RF02).</p><span class="shortcut__go">Abrir →</span></a><a class="shortcut" href="T04.html"><span class="shortcut__ico">◷</span><span class="shortcut__title">Registrar Velório</span><p class="shortcut__desc">Data, horário, local (funerária/residência) e endereço (RF03).</p><span class="shortcut__go">Abrir →</span></a><a class="shortcut" href="T05.html"><span class="shortcut__ico">⇄</span><span class="shortcut__title">Registrar Transporte</span><p class="shortcut__desc">Origem, destino, data/hora e veículo (RF04).</p><span class="shortcut__go">Abrir →</span></a><a class="shortcut" href="T06.html"><span class="shortcut__ico">⚕</span><span class="shortcut__title">Preparação de Corpo</span><p class="shortcut__desc">Tipo de procedimento, data/hora, responsável e observações (RF05).</p><span class="shortcut__go">Abrir →</span></a><a class="shortcut" href="T07.html"><span class="shortcut__ico">⚱</span><span class="shortcut__title">Sepultamento / Cremação</span><p class="shortcut__desc">Tipo, data/hora, status e destinação da cova (RF06).</p><span class="shortcut__go">Abrir →</span></a><a class="shortcut" href="T08.html"><span class="shortcut__ico">◉</span><span class="shortcut__title">Clientes</span><p class="shortcut__desc">Cadastrar, consultar, alterar e inativar clientes (RF07).</p><span class="shortcut__go">Abrir →</span></a><a class="shortcut" href="T09.html"><span class="shortcut__ico">▤</span><span class="shortcut__title">Planos Funerários</span><p class="shortcut__desc">Cadastrar e atualizar planos e serviços inclusos (RF08).</p><span class="shortcut__go">Abrir →</span></a><a class="shortcut" href="T10.html"><span class="shortcut__ico">✎</span><span class="shortcut__title">Contratos</span><p class="shortcut__desc">Criar contrato e vincular serviços/plano (RF09).</p><span class="shortcut__go">Abrir →</span></a><a class="shortcut" href="T11.html"><span class="shortcut__ico">$</span><span class="shortcut__title">Pagamentos</span><p class="shortcut__desc">Registrar pagamento e consultar situação (RF10).</p><span class="shortcut__go">Abrir →</span></a>
+  </div>
+</div>
+<div class="panel-grid">
+  <div class="card">
+    <h2 class="card__title">Últimos atendimentos</h2>
+<div class="table-wrap"><table class="table"><thead><tr><th>Óbito</th><th>Data</th><th>Velório</th><th>Sepultamento</th><th>Status</th></tr></thead><tbody><tr><td><b>Maria A. Souza</b><br><span class='muted'>CPF ***.456.789-**</span></td><td>08/12/2026</td><td>09/12/2026 · 09:00</td><td>10/12/2026</td><td><span class="badge badge--ok">Concluído</span></td></tr><tr><td><b>João P. Lima</b><br><span class='muted'>CPF ***.111.222-**</span></td><td>09/12/2026</td><td>11/12/2026 · 14:00</td><td>12/12/2026</td><td><span class="badge badge--warn">Agendado</span></td></tr><tr><td><b>Antônio R. Melo</b><br><span class='muted'>CPF ***.333.444-**</span></td><td>10/12/2026</td><td>—</td><td>—</td><td><span class="badge badge--info">Em atendimento</span></td></tr></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2 class="card__title">Sessão</h2>
+    <dl class="kv">
+      <dt>Usuário</dt><dd>Ana Recepção</dd>
+      <dt>Perfil</dt><dd>Recepcionista</dd>
+      <dt>Turno</dt><dd>Manhã</dd>
+      <dt>Perfil de acesso</dt><dd>RF01–RF10</dd>
+    </dl>
+    <div class="form-actions" style="margin-top:16px">
+      <a class="btn btn--danger btn--sm" href="T01.html">Sair</a>
+    </div>
+  </div>
+</div>
+
+<nav class="screen-foot"><span class="screen-foot__label">Navegação</span><a class="chip" href="T01.html"><b>T01</b> Login (sair)</a><a class="chip" href="T03.html"><b>T03</b> Registrar Óbito</a><a class="chip" href="T08.html"><b>T08</b> Clientes</a><a class="chip" href="T11.html"><b>T11</b> Pagamentos</a></nav>
+</main>
+</div>
+</body>
+</html>
