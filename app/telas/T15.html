@@ -95,7 +95,7 @@
   }
 
   var COLUNAS = [
-    { chave: 'codigoLocalizacao', titulo: 'Código', formatar: function (v) { return '<b>' + ui.escapeHTML(v) + '</b>'; } },
+    { chave: 'codigoLocalizacao', titulo: 'Código', html: true, formatar: function (v) { return '<b>' + ui.escapeHTML(v) + '</b>'; } },
     { chave: 'covaId', titulo: 'Localização', formatar: function (v) { return ui.escapeHTML(descCova(v)); } },
     { chave: 'obitoId', titulo: 'Falecido', formatar: function (v, linha) { return ui.escapeHTML(nomeObito(linha)); } },
     { chave: 'dataEntrada', titulo: 'Entrada', tipo: 'data' },

@@ -10,7 +10,7 @@
 ## Regras Obrigatórias para o Agente
 1. **Skill ativa:** Usar a skill `documd-visuals` (motor `plantuml` / `puml`) em todos os diagramas.
 2. **Idioma:** Todos os rótulos, classes, atributos, métodos, notas e títulos em português (UTF-8), corrigindo erros de digitação do rascunho original (*Funerária Santa Luzia*, *Requisitos Funcionais*, *Pesquisa de Registro de Túmulos*).
-3. **Consistência absoluta:** Todos os 7 diagramas devem usar exatamente os nomes definidos no **Dicionário Único do Domínio** abaixo. Não inventar classes, atores ou métodos fora do escopo.
+3. **Consistência absoluta:** Todos os 10 diagramas (04, 05, 07–14) devem usar exatamente os nomes definidos no **Dicionário Único do Domínio** abaixo. Não inventar classes, atores ou métodos fora do escopo.
 4. **Legibilidade para A4 (DOCX/PDF):**
    - Aplicar tema limpo com fundo branco (`skinparam backgroundColor #FFFFFF`), boa legibilidade de fonte (`skinparam defaultFontName Arial`, `skinparam dpi 300`) e evitar sobreposição de setas.
    - Usar `left to right direction` em diagramas largos quando melhorar a leitura.
@@ -26,7 +26,10 @@ projeto-arrasta-para-cima/
 │   ├── 08-objetos.puml
 │   ├── 09-atividades-coveiro.puml
 │   ├── 10-comunicacao.puml
-│   └── 11-sequencia.puml
+│   ├── 11-sequencia.puml
+│   ├── 12-estados.puml
+│   ├── 13-componentes.puml
+│   └── 14-implementacao.puml
 ├── export/
 │   ├── imagens/          # PNG e SVG individuais de cada diagrama
 │   ├── Trabalho_Arrasta_Para_Cima.docx
@@ -148,6 +151,9 @@ Entidades e atributos mínimos exigidos pelos requisitos:
   - 9 - Diagrama de Atividades — Módulo do Coveiro (bloco ```plantuml + explicação)
   - 10 - Diagrama de Comunicação (bloco ```plantuml + explicação)
   - 11 - Diagrama de Sequência (bloco ```plantuml + explicação)
+  - 12 - Diagrama de Máquina de Estados (bloco ```plantuml + explicação)
+  - 13 - Diagrama de Componentes (bloco ```plantuml + explicação)
+  - 14 - Diagrama de Implantação (bloco ```plantuml + explicação)
 
 ### Fase 9 — Renderização, Exportação e Validação Final
 - [x] Renderizar todos os .puml individualmente em PNG e SVG para export/imagens/:
@@ -165,9 +171,9 @@ Entidades e atributos mínimos exigidos pelos requisitos:
   ```
 - [x] Checklist de entrega:
   - [x] Todos os arquivos .puml renderizaram sem erro de sintaxe? (10 arquivos: 04, 05, 07–14 — PNG/SVG em `export/imagens/`)
-  - [ ] Todos os 15 RFs aparecem no Diagrama de Casos de Uso?
-  - [ ] O Diagrama de Atividades está restrito ao Módulo do Coveiro com as 4 funções solicitadas?
-  - [ ] Os nomes de classes e métodos batem entre Classes, Objetos, Comunicação e Sequência?
+  - [x] Todos os 15 RFs aparecem no Diagrama de Casos de Uso? (verificado 2026-12-11: `04-casos-de-uso.puml` contém RF01–RF15)
+  - [x] O Diagrama de Atividades está restrito ao Módulo do Coveiro com as 4 funções solicitadas? (verificado 2026-12-11: raias |Coveiro| / |Sistema Arrasta Para Cima|; menu com as 4 ramificações RF11, RF13, RF14, RF15 e sub-opção RF12 em `09-atividades-coveiro.puml`)
+  - [x] Os nomes de classes e métodos batem entre Classes, Objetos, Comunicação e Sequência? (verificado 2026-12-11: todos os métodos chamados em 10/11 existem em `05-classes.puml`; objetos de `08-objetos.puml` seguem a Fase 4)
   - [x] Os arquivos Trabalho_Arrasta_Para_Cima.docx e Trabalho_Arrasta_Para_Cima.pdf foram gerados e não estão vazios? (DOCX ~6,6 MB; PDF ~6,5 MB em `export/`)
 
 ---
@@ -180,7 +186,7 @@ Planejados após a Fase 8; fontes em `UML/projeto-arrasta-para-cima/diagramas/`,
 - [x] `13-componentes.puml` — diagrama de componentes dos pacotes (RNF07)
 - [x] `14-implementacao.puml` — diagrama de implantação/deploy
 
-> Nota: `docs/Trabalho_Arrasta_Para_Cima.md` ainda cobre apenas as seções 4–11 (7 diagramas) — pendência registrada em `docs/analise-e-sprints.md` §A.
+> Nota (atualizada em 2026-12-11): as seções 12 (Estados), 13 (Componentes) e 14 (Implantação) foram adicionadas a `docs/Trabalho_Arrasta_Para_Cima.md` — o documento agora cobre os 10 diagramas (seções 4–14). Pendência de `docs/analise-e-sprints.md` §A fechada. Os DOCX/PDF em `export/` são anteriores a essa acréscimo e devem ser regenerados para refletir as novas seções.
 
 ---
 
@@ -192,4 +198,4 @@ Depois de salvar o `PLAN.md` na pasta do projeto, abra o Claude Code nesse diret
 Leia o arquivo PLAN.md e execute todas as fases em ordem (da Fase 0 até a Fase 9) usando a skill documd-visuals. Valide a renderização de cada arquivo .puml antes de passar para a fase seguinte e, ao final, me mostre o checklist de entrega completo e os caminhhos dos arquivos DOCX, PDF e imagens gerados.
 ```
 
-Dica para manter a capa/logo original do IFPI: como você também terá todas as imagens individuais em alta resolução dentro de export/imagens/, caso queira preservar exatamente o cabeçalho com a imagem do Trabalho_Gerson.docx original, basta inserir esses arquivos PNG/SVG diretamente nas seções 4 a 11 do seu .docx e exportar para PDF no Word/LibreOffice.
+Dica para manter a capa/logo original do IFPI: como você também terá todas as imagens individuais em alta resolução dentro de export/imagens/, caso queira preservar exatamente o cabeçalho com a imagem do Trabalho_Gerson.docx original, basta inserir esses arquivos PNG/SVG diretamente nas seções 4 a 14 do seu .docx e exportar para PDF no Word/LibreOffice.

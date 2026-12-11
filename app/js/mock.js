@@ -21,14 +21,14 @@
     ],
 
     clientes: [
-      { id: 1, nome: 'Ana Luiza Silva de Paulo', cpf: '123.456.789-00', telefone: '(94) 99999-0001', endereco: 'Av. Santa Luzia, 1200', ativo: true },
+      { id: 1, nome: 'Ana Luiza Silva de Paulo', cpf: '123.456.789-09', telefone: '(94) 99999-0001', endereco: 'Av. Santa Luzia, 1200', ativo: true },
       { id: 2, nome: 'Maria Oliveira Santos', cpf: '987.654.321-00', telefone: '(94) 98888-0002', endereco: 'Rua das Palmeiras, 45', ativo: true },
-      { id: 3, nome: 'José Carlos Ferreira', cpf: '456.789.123-00', telefone: '(94) 97777-0003', endereco: 'Travessa São João, 12', ativo: true },
-      { id: 4, nome: 'Sebastião Rocha Lima', cpf: '321.654.987-00', telefone: '(94) 96666-0004', endereco: 'Av. Brasil, 900', ativo: true },
-      { id: 5, nome: 'Francisca Mendes Costa', cpf: '789.123.456-00', telefone: '(94) 95555-0005', endereco: 'Rua do Sol, 301', ativo: true },
-      { id: 6, nome: 'Antônio Barbosa Nunes', cpf: '654.987.321-00', telefone: '(94) 94444-0006', endereco: 'Bairro Nova Esperança, 78', ativo: true },
-      { id: 7, nome: 'Luciana Pereira Alves', cpf: '159.753.486-00', telefone: '(94) 93333-0007', endereco: 'Rua Tocantins, 55', ativo: true },
-      { id: 8, nome: 'Ricardo Souza Machado', cpf: '753.159.864-00', telefone: '(94) 92222-0008', endereco: 'Av. Guaporé, 402', ativo: false } /* RF07 soft-delete */
+      { id: 3, nome: 'José Carlos Ferreira', cpf: '456.789.123-64', telefone: '(94) 97777-0003', endereco: 'Travessa São João, 12', ativo: true },
+      { id: 4, nome: 'Sebastião Rocha Lima', cpf: '321.654.987-91', telefone: '(94) 96666-0004', endereco: 'Av. Brasil, 900', ativo: true },
+      { id: 5, nome: 'Francisca Mendes Costa', cpf: '789.123.456-64', telefone: '(94) 95555-0005', endereco: 'Rua do Sol, 301', ativo: true },
+      { id: 6, nome: 'Antônio Barbosa Nunes', cpf: '654.987.321-55', telefone: '(94) 94444-0006', endereco: 'Bairro Nova Esperança, 78', ativo: true },
+      { id: 7, nome: 'Luciana Pereira Alves', cpf: '159.753.486-25', telefone: '(94) 93333-0007', endereco: 'Rua Tocantins, 55', ativo: true },
+      { id: 8, nome: 'Ricardo Souza Machado', cpf: '753.159.864-70', telefone: '(94) 92222-0008', endereco: 'Av. Guaporé, 402', ativo: false } /* RF07 soft-delete */
     ],
 
     planos: [

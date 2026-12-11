@@ -99,7 +99,7 @@
   var selCova = form.querySelector('[name="covaId"]');
 
   var COLUNAS = [
-    { chave: 'codigoLocalizacao', titulo: 'Código', formatar: function (v) { return '<b>' + ui.escapeHTML(v) + '</b>'; } },
+    { chave: 'codigoLocalizacao', titulo: 'Código', html: true, formatar: function (v) { return '<b>' + ui.escapeHTML(v) + '</b>'; } },
     { chave: 'covaId', titulo: 'Cova', formatar: function (v) { return ui.escapeHTML(descCova(v)); } },
     { chave: 'dataEntrada', titulo: 'Data de entrada', tipo: 'data' },
     { chave: 'status', titulo: 'Status', tipo: 'badge' }

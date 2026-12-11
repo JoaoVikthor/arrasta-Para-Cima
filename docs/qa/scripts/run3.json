@@ -1,0 +1,67 @@
+[
+ {
+  "id": "T02-1",
+  "res": "PASS",
+  "ev": "T02 renderiza com 24 cards/blocos; menu lateral itens=11"
+ },
+ {
+  "id": "RNF01-7",
+  "res": "PASS",
+  "ev": "recepcionista → T13 redireciona p/ T02 · tela=T02"
+ },
+ {
+  "id": "RF08-2",
+  "res": "PASS",
+  "ev": "RF08 atualizar: id=1, nome=\"Plano Santa Luzia – Padrão EDITADO\", valor=99.9"
+ },
+ {
+  "id": "RF08-3",
+  "res": "PASS",
+  "ev": "RF08 inativar: id=1 mantido no banco (total=4 = antes 4)"
+ },
+ {
+  "id": "RF09-2",
+  "res": "PASS",
+  "ev": "RF09 atualizar: contrato id=1 com status \"Concluído\""
+ },
+ {
+  "id": "RF09-3",
+  "res": "PASS",
+  "ev": "T10 possui campo de busca/consulta: true"
+ },
+ {
+  "id": "RF10-2",
+  "res": "PASS",
+  "ev": "T11 lista situação dos pagamentos (badges de status visíveis)"
+ },
+ {
+  "id": "RF10-3",
+  "res": "PASS",
+  "ev": "T11 busca sem resultado → estado vazio=true"
+ },
+ {
+  "id": "RF07-5",
+  "res": "PASS",
+  "ev": "T08 busca \"Ana Luiza\" → 1 linha(s)"
+ },
+ {
+  "id": "T12-1",
+  "res": "PASS",
+  "ev": "T12 atalhos p/ T13/T15/T16/T17: 4/4 · encerrar sessão=true · itens=[\"?tela=T12\",\"?tela=T13\",\"?tela=T14\",\"?tela=T15\",\"?tela=T16\",\"?tela=T17\",\"#\",\"?tela=T13\"]"
+ },
+ {
+  "id": "RF11-3",
+  "res": "PASS",
+  "ev": "T13 filtro quadra A → 3 linhas (\"3 covas disponíveis.\"); +lote 02 → 2"
+ },
+ {
+  "id": "RF13-2",
+  "res": "PASS",
+  "ev": "T15 detalhes exibidos (RF13): \"Detalhes — A-01-01 | Localização | Quadra A · lote 01 · nº 1\""
+ },
+ {
+  "id": "NAV-4",
+  "res": "PASS",
+  "ev": "T15 → T17 pré-seleciona túmulo: #t17-tumulo=\"1\""
+ }
+]

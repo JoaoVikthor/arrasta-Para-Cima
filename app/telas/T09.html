@@ -108,7 +108,7 @@
     { chave: 'descricao', titulo: 'Descrição' },
     { chave: 'valorMensal', titulo: 'Valor mensal', tipo: 'valor' },
     { chave: 'servicosInclusos', titulo: 'Serviços inclusos' },
-    { chave: 'status', titulo: 'Status',
+    { chave: 'status', titulo: 'Status', html: true,
       formatar: function (v, l) { return ui.badge(l.ativo === false ? 'Inativo' : 'Ativo'); } }
   ];
 

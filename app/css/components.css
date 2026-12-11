@@ -60,15 +60,16 @@ img { max-width: 100%; }
 }
 .btn:hover { transform: translateY(-2px); text-decoration: none; }
 .btn:active { transform: translateY(0); }
-.btn:focus-visible { outline: none; box-shadow: var(--focus-btn); }
+.btn:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; box-shadow: var(--focus-btn); }
 .btn:disabled, .btn[disabled] { opacity: .5; cursor: not-allowed; transform: none; }
 
 .btn--primary { background: var(--c-primary); color: #FFFFFF; }
 .btn--primary:hover { background: var(--c-primary-dark); }
 .btn--primary:disabled:hover { background: var(--c-primary); }
 
-.btn--secondary { background: var(--c-secondary); color: #FFFFFF; }
-.btn--secondary:hover { background: #A67D2E; }
+/* Texto #1A3A30 (não branco): branco s/ #C4973B = 2.68:1 → escuro = 4.63:1 (AA) */
+.btn--secondary { background: var(--c-secondary); color: var(--c-primary-dark); }
+.btn--secondary:hover { background: #CFA34E; } /* escurecer quebraria 4.5:1 (4.63 já no limite) → clareia: 5.32:1 */
 
 .btn--outline { background: var(--bg); color: var(--c-primary); border: 2px solid var(--c-primary); }
 .btn--outline:hover { background: var(--bg-alt); }
@@ -119,7 +120,7 @@ img { max-width: 100%; }
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: 1px solid #767676;  /* era #DDD (1.36:1) → 4.54:1 s/ #FFF (mín. WCAG 1.4.11 = 3:1) */
   border-radius: var(--r-sm);
   padding: 12px 16px;
   min-height: 48px;
@@ -127,9 +128,9 @@ img { max-width: 100%; }
 }
 .textarea { min-height: 120px; resize: vertical; }
 
-.input::placeholder, .textarea::placeholder { color: #999999; font-size: 14px; }
+.input::placeholder, .textarea::placeholder { color: #767676; font-size: 14px; }  /* era #999 (2.85:1) → 4.54:1 */
 
-.input:hover, .select:hover, .textarea:hover { border-color: #BBBBBB; }
+.input:hover, .select:hover, .textarea:hover { border-color: #595959; }  /* era #BBB (1.92:1) → 7.00:1 (estado também precisa de 3:1) */
 
 .input:focus, .select:focus, .textarea:focus {
   outline: none;

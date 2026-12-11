@@ -1,0 +1,47 @@
+[
+ {
+  "id": "EST-1",
+  "res": "PASS",
+  "ev": "loading exibido enquanto fetch de T08 atrasa 900ms: true"
+ },
+ {
+  "id": "EST-2",
+  "res": "PASS",
+  "ev": "fetch de T03 falha → toasts=[\"Falha ao carregar T03; exibindo estrutura padrão.\"], skeleton/estrutura exibida=true"
+ },
+ {
+  "id": "EST-3",
+  "res": "PASS",
+  "ev": "T08 busca sem resultado → .empty: true"
+ },
+ {
+  "id": "EST-4",
+  "res": "PASS",
+  "ev": "T09 sem planos → .empty=true msg=\"Nenhum plano cadastrado. Use \"Novo plano\" para começar.\""
+ },
+ {
+  "id": "EST-5",
+  "res": "PASS",
+  "ev": "ui.estadoErro/estadoVazio chamados diretamente em telas: nenhuma (apenas .empty via renderTabela e toast de falha no roteador)"
+ },
+ {
+  "id": "RESP-1",
+  "res": "PASS",
+  "ev": "sem overflow horizontal em 4 breakpoints × 6 telas"
+ },
+ {
+  "id": "RESP-2",
+  "res": "PASS",
+  "ev": "T01 login 480px: scrollW=480 inner=480"
+ },
+ {
+  "id": "A11Y-1",
+  "res": "PASS",
+  "ev": "T01 sem sessão: foco automático=login-usuario → Tab → login-senha → Tab → btn-entrar"
+ },
+ {
+  "id": "A11Y-2",
+  "res": "PASS",
+  "ev": "inputs sem label associado no T01: nenhum"
+ }
+]

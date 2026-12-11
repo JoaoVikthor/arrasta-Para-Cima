@@ -89,7 +89,7 @@
     { chave: 'data', titulo: 'Data', tipo: 'data' },
     { chave: 'local', titulo: 'Local', formatar: function (v, linha) { return ui.escapeHTML(descreverLocal(v, linha.tumuloId)); } },
     { chave: 'tipo', titulo: 'Tipo' },
-    { chave: 'status', titulo: 'Status', formatar: function () { return ui.badge('Concluído'); } },
+    { chave: 'status', titulo: 'Status', html: true, formatar: function () { return ui.badge('Concluído'); } },
     { chave: 'descricao', titulo: 'Descrição', formatar: function (v) {
         var t = String(v == null ? '' : v);
         return ui.escapeHTML(t.length > 60 ? t.slice(0, 57) + '…' : t);

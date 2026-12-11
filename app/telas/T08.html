@@ -84,7 +84,7 @@
     { chave: 'nome', titulo: 'Nome' },
     { chave: 'cpf', titulo: 'CPF' },
     { chave: 'telefone', titulo: 'Telefone' },
-    { chave: 'status', titulo: 'Status',
+    { chave: 'status', titulo: 'Status', html: true,
       formatar: function (v, l) { return ui.badge(l.ativo === false ? 'Inativo' : 'Ativo'); } }
   ];
 
@@ -142,7 +142,11 @@
       if (!form) return;
       var r = ui.validarForm(form, {
         nome: { obrigatorio: true, min: 3, mensagem: 'Informe o nome completo (mín. 3 letras).' },
-        cpf: { obrigatorio: true, mensagem: 'CPF é obrigatório.' },
+        cpf: {
+          obrigatorio: true, tipo: 'cpf',
+          mensagemObrigatorio: 'CPF é obrigatório.',
+          mensagem: 'CPF inválido. Confira os dígitos verificadores.'
+        },
         telefone: { obrigatorio: true, mensagem: 'Telefone é obrigatório.' },
         endereco: { obrigatorio: true, min: 5, mensagem: 'Informe o endereço (mín. 5 caracteres).' }
       });
@@ -150,11 +154,6 @@
       var inCpf = form.querySelector('[name="cpf"]');
       var inTel = form.querySelector('[name="telefone"]');
 
-      if (ok && inCpf.value.replace(/\D/g, '').length !== 11) {
-        ui.marcarErro(inCpf, 'CPF deve conter 11 dígitos.');
-        inCpf.focus();
-        ok = false;
-      }
       if (ok && inTel.value.replace(/\D/g, '').length < 10) {
         ui.marcarErro(inTel, 'Informe DDD + número (mín. 10 dígitos).');
         inTel.focus();

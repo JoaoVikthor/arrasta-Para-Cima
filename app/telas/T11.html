@@ -134,7 +134,7 @@
     { chave: 'valor', titulo: 'Valor', tipo: 'valor' },
     { chave: 'formaPagamento', titulo: 'Forma de pagamento' },
     { chave: 'status', titulo: 'Status', tipo: 'badge' },
-    { chave: 'contratoId', titulo: 'Contrato',
+    { chave: 'contratoId', titulo: 'Contrato', html: true,
       formatar: function (v, l) {
         return ui.escapeHTML(numeroContrato(l.contratoId)) +
           '<br><span class="text-muted">' + ui.escapeHTML(clienteDoContrato(l.contratoId)) + '</span>';

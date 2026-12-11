@@ -1,0 +1,197 @@
+[
+ {
+  "id": "RNF01-1",
+  "res": "PASS",
+  "ev": "senha errada => \"Login ou senha inválidos.\" | usuário inexistente => \"Login ou senha inválidos.\" (mesma msg genérica)"
+ },
+ {
+  "id": "RNF01-2",
+  "res": "PASS",
+  "ev": "vazio => \"Informe login e senha.\""
+ },
+ {
+  "id": "RF01-1",
+  "res": "PASS",
+  "ev": "login válido redireciona p/ T02 · url=index.html?tela=T02"
+ },
+ {
+  "id": "RNF01-3",
+  "res": "PASS",
+  "ev": "recepcionista em T08 liberado · tela=T08"
+ },
+ {
+  "id": "RF01-2",
+  "res": "PASS",
+  "ev": "login Coveiro → T12 · index.html?tela=T12"
+ },
+ {
+  "id": "RNF01-4",
+  "res": "PASS",
+  "ev": "coveiro → T08 redireciona p/ T12 · tela=T12"
+ },
+ {
+  "id": "RNF01-5",
+  "res": "PASS",
+  "ev": "coveiro → T03 redireciona p/ T12 · tela=T12"
+ },
+ {
+  "id": "RNF01-6",
+  "res": "PASS",
+  "ev": "sem sessão → T01 · index.html?tela=T01"
+ },
+ {
+  "id": "RF07-1",
+  "res": "PASS",
+  "ev": "criar: 1 registro(s) novo(s), id=9, cpf=529.982.247-25"
+ },
+ {
+  "id": "RF07-2",
+  "res": "PASS",
+  "ev": "editar: nome=\"Cliente QA Editado\""
+ },
+ {
+  "id": "RF07-3",
+  "res": "PASS",
+  "ev": "inativar: ativo=false, total=9 (antes 9), registro visível na tabela=true"
+ },
+ {
+  "id": "RF07-4",
+  "res": "PASS",
+  "ev": "reativar: ativo=true"
+ },
+ {
+  "id": "ESTADO-1",
+  "res": "PASS",
+  "ev": "busca sem resultado exibe estado vazio (.empty)=true"
+ },
+ {
+  "id": "VAL-1",
+  "res": "PASS",
+  "ev": "T08 CPF \"abc\" → bloqueado=true, gravação=false, msg=\"Campo obrigatório.\""
+ },
+ {
+  "id": "VAL-2",
+  "res": "FAIL",
+  "ev": "T08 CPF repetido 111.111.111-11 → grava=true (esperado bloquear); comportamento atual: só conta 11 dígitos (T08.html:153)"
+ },
+ {
+  "id": "VAL-3",
+  "res": "PASS",
+  "ev": "T03 submit vazio bloqueado, erros=5, óbitos gravados=0"
+ },
+ {
+  "id": "VAL-4",
+  "res": "PASS",
+  "ev": "T03 CPF repetido → grava=false (ui.validarCPF rejeita DV repetido), msg=\"CPF inválido. Confira os dígitos.\""
+ },
+ {
+  "id": "RF02-1",
+  "res": "PASS",
+  "ev": "RF02: óbito id=6 gravado (6 total)"
+ },
+ {
+  "id": "RF03-1",
+  "res": "PASS",
+  "ev": "RF03: velório id=4 gravado (4 total)"
+ },
+ {
+  "id": "RF04-1",
+  "res": "PASS",
+  "ev": "RF04: transporte id=4 gravado (4 total)"
+ },
+ {
+  "id": "RF05-1",
+  "res": "PASS",
+  "ev": "RF05: preparação id=4 gravada (4 total)"
+ },
+ {
+  "id": "RF06-1",
+  "res": "PASS",
+  "ev": "RF06: procedimento id=4 gravado (4 total)"
+ },
+ {
+  "id": "RF08-1",
+  "res": "PASS",
+  "ev": "RF08: plano id=5, valor=99.9 (5 total)"
+ },
+ {
+  "id": "RF09-1",
+  "res": "PASS",
+  "ev": "RF09: contrato id=7, cliente=1, plano=1 (7 total)"
+ },
+ {
+  "id": "RF10-1",
+  "res": "PASS",
+  "ev": "RF10: pagamento id=11, valor=100 (11 total)"
+ },
+ {
+  "id": "RF11-1",
+  "res": "PASS",
+  "ev": "RF11: linhas=8, covas disponíveis no banco=8"
+ },
+ {
+  "id": "RF11-2",
+  "res": "PASS",
+  "ev": "RF11: reservar cova id=3 → disponivel=false; linhas 8→7"
+ },
+ {
+  "id": "RF12-1",
+  "res": "PASS",
+  "ev": "RF12: túmulo id=7, codigo=C-05-12, covaId=1 (7 total)"
+ },
+ {
+  "id": "RF13-1",
+  "res": "PASS",
+  "ev": "RF13: busca \"Sebastião\" encontrou=true; busca \"ZZZQQQ\" → estado vazio=true"
+ },
+ {
+  "id": "RF14-1",
+  "res": "PASS",
+  "ev": "RF14: manutenção id=5 gravada (5 total)"
+ },
+ {
+  "id": "RF15-1",
+  "res": "PASS",
+  "ev": "RF15: túmulo 1 (entrada 04/12/2026) → gravação bloqueada=true; painel=\"✖Verificação de elegibilidade: Não elegível: entrada em 04/12/2026 (há 0 ano(s)). Mínimo de 5 anos para exumação.\"; toast=\"Exumação bloqueada — Não elegível: entrada em 04/12/2026 (há 0 ano(s)). Mínimo d\""
+ },
+ {
+  "id": "RF15-2",
+  "res": "PASS",
+  "ev": "RF15: túmulo 6 (Exumado) → \"✖Verificação de elegibilidade: Túmulo já exumado — novo registro bloqueado.\""
+ },
+ {
+  "id": "RF15-3",
+  "res": "PASS",
+  "ev": "RF15: túmulo elegível (entrada 10/01/2018) → \"✔Verificação de elegibilidade: Elegível: entrada em 10/01/2018 (há 8 anos — mínimo de 5 an\"; gravou id=4"
+ },
+ {
+  "id": "PERSIST-1",
+  "res": "PASS",
+  "ev": "reload mantém exumações: 4 (esperado 4)"
+ },
+ {
+  "id": "LOGOUT-1",
+  "res": "PASS",
+  "ev": "logout → index.html?tela=T01, login visível=true"
+ },
+ {
+  "id": "LOGOUT-2",
+  "res": "PASS",
+  "ev": "pós-logout acesso direto a T13 → T01 · index.html?tela=T01"
+ },
+ {
+  "id": "NAV-1",
+  "res": "PASS",
+  "ev": "fetch das 17 telas/Txx.html → todas HTTP 200"
+ },
+ {
+  "id": "NAV-2",
+  "res": "PASS",
+  "ev": "links internos verificados: 16 telas distintas; inválidos=nenhum"
+ },
+ {
+  "id": "NAV-3",
+  "res": "PASS",
+  "ev": "nenhum erro de console/HTTP ≥400 durante toda a navegação"
+ }
+]

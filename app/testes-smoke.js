@@ -132,7 +132,8 @@ ok(ui.mascaraTelefone('9433334444') === '(94) 3333-4444', 'mascaraTelefone 8 dí
 
 ok(ui.validarCPF('529.982.247-25') === true, 'CPF válido');
 ok(ui.validarCPF('111.111.111-11') === false && ui.validarCPF('123') === false && ui.validarCPF('') === false, 'CPFs inválidos');
-ok(ui.validarCPF('123.456.789-00') === false, 'CPF seed (fictício) é inválido → valida de verdade');
+ok(ui.validarCPF('123.456.789-00') === false, 'CPF com DV errado é rejeitado (123.456.789-00) → valida de verdade');
+ok(db.list('clientes').every(function (c) { return ui.validarCPF(c.cpf); }), 'CPFs do seed (8 clientes) têm DV válido — QA-001');
 
 const tabela = ui.renderTabela(
   [{ chave: 'nome', titulo: 'Nome' }, { chave: 'status', titulo: 'Status', tipo: 'badge' }, { chave: 'data', titulo: 'Data', tipo: 'data' }, { chave: 'valor', titulo: 'Valor', tipo: 'valor' }],

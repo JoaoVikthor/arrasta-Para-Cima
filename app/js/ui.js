@@ -10,9 +10,20 @@
   'use strict';
 
   /* ---------------- utilidades ---------------- */
+  /* Idempotente: desfaz APENAS as entidades que ele mesmo emitiu, para que
+     escape(escape(x)) === escape(x) — permite defesa em profundidade (ex.:
+     renderTabela escapar o retorno de col.formatar que já escapou) sem
+     transformar "&" em "&amp;amp;". */
+  var ENTIDADES_PROPRIAS = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+  function desfazerEntidades(s) {
+    return s.replace(/&(amp|lt|gt|quot|#39);/g, function (todo, chave) {
+      return ENTIDADES_PROPRIAS[chave];
+    });
+  }
+
   function escapeHTML(valor) {
     if (valor === null || valor === undefined) return '';
-    return String(valor)
+    return desfazerEntidades(String(valor))
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
@@ -168,7 +179,9 @@
   }
 
   /* ---------------- tabela CRUD ----------------
-   * colunas: [{chave, titulo, tipo:'texto'|'badge'|'data'|'valor', classe, formatar(v,linha)}]
+   * colunas: [{chave, titulo, tipo:'texto'|'badge'|'data'|'valor', classe, html:true, formatar(v,linha)}]
+   *          html:true → formatar devolve HTML intencional (badge/<b>/<br>) e NÃO é
+   *          escapa; sem a flag, o retorno passa por escapeHTML (defesa em profundidade)
    * linhas : array de objetos
    * acoes  : function(linha)→HTML  |  [{rotulo, classe, tela}] (âncoras ?tela=)
    *          |  [{rotulo, classe, acao}] (botões <button data-acao data-id>)
@@ -194,7 +207,10 @@
       colunas.forEach(function (col) {
         var v = linha[col.chave];
         var conteudo;
-        if (col.formatar) { conteudo = col.formatar(v, linha); }
+        if (col.formatar) {
+          conteudo = col.formatar(v, linha);
+          if (col.html !== true) conteudo = escapeHTML(conteudo);
+        }
         else if (col.tipo === 'badge') { conteudo = badge(v); }
         else if (col.tipo === 'data') { conteudo = escapeHTML(formatarData(v, col.comHora)); }
         else if (col.tipo === 'valor') { conteudo = escapeHTML(formatarValor(v)); }

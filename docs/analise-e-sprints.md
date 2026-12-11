@@ -12,12 +12,12 @@ Fontes: `ERRORS_LOG.md`, `UML/plan.md`, `UML/projeto-arrasta-para-cima/diagramas
 | Pacotes/objetos/atividades/comunicação/sequência | OK | atividades restrito ao Coveiro com as 4 ramificações |
 | Estados (12), Componentes (13), Implantação (14) | OK | presentes no diretório |
 | RFs mapeados a telas | OK | Seção B — RF01–RF15 + login cobertos |
-| `UML/plan.md` cobre os 10 diagramas | LACUNA | plan.md só lista 7 (04–11); 12–14 não planejados lá |
-| `docs/Trabalho_*.md` contém os 10 diagramas | LACUNA | só seções 4–11 (7 diagramas); faltam estados/componentes/implantação |
-| Checklist Fase 9 do plan.md | LACUNA | itens de validação final desmarcados |
-| `ERRORS_LOG.md` cumprido | LACUNA | `.opencode/skills-catalog.md` inexistente (git já inicializado) |
+| `UML/plan.md` cobre os 10 diagramas | OK | estrutura de pastas, Fase 8 e seção "Diagramas adicionais (12–14)" listam os 10 (04, 05, 07–14) — fechado em 2026-12-11 |
+| `docs/Trabalho_*.md` contém os 10 diagramas | OK | seções 12 (Estados), 13 (Componentes) e 14 (Implantação) adicionadas em 2026-12-11 — cobre 4–14 |
+| Checklist Fase 9 do plan.md | OK | itens 2–4 marcados com evidência em 2026-12-11 (RF01–RF15 em 04; Coveiro+4 ramificações em 09; nomes 05/08/10/11 conferidos) |
+| `ERRORS_LOG.md` cumprido | OK | lacuna falsa: `.opencode/skills-catalog.md` existe desde o commit inicial `fab0a6a` (ver ERRORS_LOG 2026-12-11) |
 
-**Gate: PASSOU COM PENDÊNCIAS** — pendências não bloqueiam o front: (1) documentar diagramas 12–14 no trabalho, (2) atualizar plan.md/checklist, (3) criar skills-catalog.
+**Gate: PASSOU (pendências fechadas em 2026-12-11)** — (1) diagramas 12–14 documentados no trabalho, (2) plan.md/checklist atualizados com evidência, (3) skills-catalog: lacuna falsa (arquivo existe desde `fab0a6a`).
 
 ## B. Inventário de telas (17)
 

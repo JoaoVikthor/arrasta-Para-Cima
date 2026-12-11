@@ -857,3 +857,228 @@ note over rec, tum
 end note
 @enduml
 ```
+
+## 12 - Diagrama de Máquina de Estados
+
+O diagrama de estados modela os ciclos de vida da Cova (Livre → Reservada → Ocupada, com manutenção e devolução à disponibilidade após a exumação), do Túmulo (Registrado → Ativo → Exumado) e do Contrato (Pendente → Ativo → Quitado ou Cancelado). As transições usam os métodos exatos do Diagrama de Classes e remetem aos RF11–RF15 (cemitério) e RF09–RF10 (financeiro).
+
+```plantuml
+' Seção 12 — Diagrama de Máquina de Estados
+' Sistema Arrasta Para Cima — ciclos de vida da Cova, do Túmulo e do Contrato
+' (RF11–RF15 do módulo Cemitério e RF09–RF10 do módulo Financeiro)
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam StateBackgroundColor #eef2fb
+skinparam StateBorderColor #5b6b8c
+skinparam StateFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+
+title Diagrama de Máquina de Estados — Sistema Arrasta Para Cima\nFunerária e Cemitério Particular Santa Luzia
+
+state "Ciclo de Vida da Cova" as stCova {
+  [*] --> Livre : consultarDisponiveis() [RF11]
+  Livre --> Reservada : reservar()
+  Reservada --> Ocupada : registrarEntrada() [RF12]
+  Ocupada --> Livre : exumação realizada [RF15]
+  Livre --> EmManutencao : registrarManutencao() [RF14]
+  Ocupada --> EmManutencao : registrarManutencao() [RF14]
+  EmManutencao --> Livre : manutenção concluída
+}
+
+state "Ciclo de Vida do Túmulo" as stTumulo {
+  [*] --> Registrado : registrarEntrada() [RF12]
+  Registrado --> Ativo : localização confirmada
+  Ativo --> EmManutencaoT : registrarManutencao() [RF14]
+  EmManutencaoT --> Ativo : manutenção concluída
+  Ativo --> Exumado : registrarExumacao() [RF15]
+  Exumado --> [*]
+}
+
+state "Ciclo de Vida do Contrato" as stContrato {
+  [*] --> Pendente : criarContrato() [RF09]
+  Pendente --> Ativo : vincularServico() [RF09]
+  Pendente --> Cancelado : contrato cancelado
+  Ativo --> Quitado : registrarPagamento() [RF10]
+  Ativo --> Cancelado : contrato cancelado
+  Quitado --> [*]
+  Cancelado --> [*]
+}
+
+stCova -[hidden]down-> stTumulo
+stTumulo -[hidden]down-> stContrato
+
+note bottom of stCova
+  A disponibilidade da cova (disponivel : boolean)
+  é consultada pela Recepção e pelo Coveiro;
+  a exumação devolve a cova ao estado Livre.
+end note
+
+note bottom of stContrato
+  O status do Contrato acompanha o Pagamento:
+  só vai para Quitado quando o pagamento
+  é registrado (RF10).
+end note
+@enduml
+```
+
+## 13 - Diagrama de Componentes
+
+O diagrama de componentes materializa o RNF07 expondo os módulos autenticacao, recepcao.atendimento, recepcao.financeiro, cemiterio e persistencia como componentes com interfaces providas (IAutenticacao, IAtendimento, IFinanceiro, ICemiterio, IPersistencia). As interfaces web da Recepção e do Coveiro consomem essas interfaces, as dependências `<<import>>`/`<<access>>` espelham o Diagrama de Pacotes e o Componente de Persistência concentra o banco e o backup diário (RNF06).
+
+```plantuml
+' Seção 13 — Diagrama de Componentes
+' Sistema Arrasta Para Cima — módulos do RNF07 expostos como componentes
+' com interfaces providas e requeridas.
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam ComponentBackgroundColor #eef2fb
+skinparam ComponentBorderColor #5b6b8c
+skinparam ComponentFontColor #1f2937
+skinparam PackageBackgroundColor #f8fafc
+skinparam PackageBorderColor #5b6b8c
+skinparam PackageFontColor #1f2937
+skinparam DatabaseBackgroundColor #eef2fb
+skinparam DatabaseBorderColor #5b6b8c
+skinparam DatabaseFontColor #1f2937
+skinparam InterfaceBackgroundColor #ffffff
+skinparam InterfaceBorderColor #5b6b8c
+skinparam InterfaceFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+
+title Diagrama de Componentes — Sistema Arrasta Para Cima\nFunerária e Cemitério Particular Santa Luzia
+
+package "br.com.santaluzia.arrastaparacima" as raiz {
+
+  [Interface Web da Recepção] as uiRec
+  [Interface Web do Coveiro] as uiCov
+
+  interface "IAutenticacao" as iAuth
+  interface "IAtendimento" as iAtend
+  interface "IFinanceiro" as iFin
+  interface "ICemiterio" as iCem
+  interface "IPersistencia" as iPers
+
+  [Componente de Autenticação] as compAuth
+  [Componente de Atendimento] as compAtend
+  [Componente Financeiro] as compFin
+  [Componente de Cemitério] as compCem
+  [Componente de Persistência] as compPers
+
+  database "Banco de Dados" as bd
+}
+
+' Interfaces consomeadas pelas interfaces web
+uiRec ..> iAuth : <<use>>
+uiRec ..> iAtend : <<use>>
+uiRec ..> iFin : <<use>>
+uiCov ..> iAuth : <<use>>
+uiCov ..> iCem : <<use>>
+
+' Cada interface é provida pelo seu componente
+iAuth -- compAuth
+iAtend -- compAtend
+iFin -- compFin
+iCem -- compCem
+iPers -- compPers
+
+' Dependências entre componentes (espelham o Diagrama de Pacotes)
+compAtend ..> compFin : <<import>>
+compCem ..> compAtend : <<access>>
+compAuth ..> compPers : <<access>>
+compAtend ..> compPers : <<access>>
+compFin ..> compPers : <<access>>
+compCem ..> compPers : <<access>>
+compPers ..> bd : <<connect>>
+
+note bottom of raiz
+  RNF07 — modularidade: os componentes espelham
+  os pacotes autenticacao, recepcao.atendimento,
+  recepcao.financeiro, cemiterio e persistencia.
+end note
+
+note right of compPers
+  RNF06 — o Componente de Persistência
+  concentra o acesso ao banco e o
+  backup diário dos registros.
+end note
+@enduml
+```
+
+## 14 - Diagrama de Implantação
+
+O diagrama de implantação descreve a topologia física do sistema: estações da Recepção e do Coveiro acessando as interfaces web por navegador, sem instalação local (RNF04), servidor de aplicação com o pacote `arrastaparacima.war` publicado em HTTPS (443) e servidor de banco de dados SQL com cópia noturna de backup (RNF06) acessado via JDBC (5432), garantindo a integridade rastreável dos dados (RNF05).
+
+```plantuml
+' Seção 14 — Diagrama de Implantação
+' Sistema Arrasta Para Cima — topologia física: estações dos usuários,
+' servidor de aplicação, servidor de banco de dados e backup diário (RNF06).
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam dpi 300
+skinparam shadowing false
+skinparam NodeBackgroundColor #f8fafc
+skinparam NodeBorderColor #5b6b8c
+skinparam NodeFontColor #1f2937
+skinparam ComponentBackgroundColor #eef2fb
+skinparam ComponentBorderColor #5b6b8c
+skinparam ComponentFontColor #1f2937
+skinparam DatabaseBackgroundColor #eef2fb
+skinparam DatabaseBorderColor #5b6b8c
+skinparam DatabaseFontColor #1f2937
+skinparam ArrowColor #5b6b8c
+skinparam ArrowFontColor #1f2937
+skinparam NoteBackgroundColor #dfe5fb
+skinparam NoteBorderColor #5b6b8c
+skinparam NoteFontColor #1f2937
+
+title Diagrama de Implantação — Sistema Arrasta Para Cima\nFunerária e Cemitério Particular Santa Luzia
+
+node "Estação da Recepção" as wsRec <<device>> {
+  artifact "Navegador Web (Recepção)" as navRec
+}
+
+node "Estação do Coveiro" as wsCov <<device>> {
+  artifact "Navegador Web (Coveiro)" as navCov
+}
+
+node "Servidor de Aplicação" as appSrv <<executionEnvironment>> {
+  artifact "Servidor Web (HTTPS :443)" as web
+  artifact "arrastaparacima.war" as war
+  war -down-> web
+}
+
+node "Servidor de Banco de Dados" as dbSrv <<executionEnvironment>> {
+  database "Banco de Dados (SQL)" as db
+  artifact "Backup Diário" as backup
+  backup -right-> db : cópia noturna [RNF06]
+}
+
+wsRec -down-> appSrv : HTTPS (443)
+wsCov -down-> appSrv : HTTPS (443)
+war -down-> dbSrv : JDBC (5432)
+
+note right of wsRec
+  RNF04 — interface web simples,
+  acessada por navegador, sem
+  instalação local.
+end note
+
+note bottom of dbSrv
+  RNF06 — backup diário dos registros
+  de todos os módulos; RNF05 —
+  integridade rastreável dos dados.
+end note
+@enduml
+```

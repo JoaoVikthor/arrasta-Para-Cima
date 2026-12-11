@@ -20,7 +20,7 @@
 
   /* ---------- 1.2 Estados ---------- */
   --danger: #C0392B;
-  --success: #27AE60;
+  --success: #177A47;   /* era #27AE60 (2.87:1) → 5.37:1 s/ #FFF (AA texto e componente) */
   --warn: #C4973B;
   --info: #4A8B75;
 

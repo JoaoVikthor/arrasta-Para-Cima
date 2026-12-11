@@ -62,10 +62,10 @@
   if (!selQuadra || !selLote || !alvo) return;
 
   var COLUNAS = [
-    { chave: 'quadra', titulo: 'Quadra', formatar: function (v) { return 'Quadra ' + v; } },
+    { chave: 'quadra', titulo: 'Quadra', formatar: function (v) { return 'Quadra ' + ui.escapeHTML(v); } },
     { chave: 'lote', titulo: 'Lote' },
     { chave: 'numero', titulo: 'Nº', classe: 'num' },
-    { chave: 'disponivel', titulo: 'Status', formatar: function (v) { return ui.badge(v ? 'Disponível' : 'Ocupado'); } }
+    { chave: 'disponivel', titulo: 'Status', html: true, formatar: function (v) { return ui.badge(v ? 'Disponível' : 'Ocupado'); } }
   ];
   var ACOES = [{ rotulo: 'Reservar', classe: 'btn--primary', acao: 'reservar' }];
 
