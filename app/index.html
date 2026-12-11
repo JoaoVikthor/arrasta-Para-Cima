@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Arrasta Para Cima — sistema administrativo da Funerária e Cemitério Particular Santa Luzia">
+  <title>Arrasta Para Cima</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+  <!-- ============ T01 · Login (sem sidebar) ============ -->
+  <div class="login-wrap" id="view-login" hidden>
+    <form class="card login-card" id="form-login" novalidate>
+      <div class="brand"><span class="brand__mark">AP</span><span>Arrasta Para Cima</span></div>
+      <p class="hint">Funerária e Cemitério Particular Santa Luzia · RF01</p>
+
+      <div class="alert alert--error is-hidden" id="login-erro" role="alert"></div>
+
+      <div class="field">
+        <label class="label" for="login-usuario">Login <span class="req">*</span></label>
+        <input class="input" type="text" id="login-usuario" name="login" placeholder="seu.login"
+               autocomplete="username" required>
+      </div>
+
+      <div class="field">
+        <label class="label" for="login-senha">Senha <span class="req">*</span></label>
+        <input class="input" type="password" id="login-senha" name="senha" placeholder="••••••"
+               autocomplete="current-password" required>
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit" id="btn-entrar">Entrar</button>
+
+      <p class="hint">Demonstração — Recepcionista: <b>joao.rec / 123456</b> · Coveiro: <b>carlos.cov / 123456</b></p>
+    </form>
+  </div>
+
+  <!-- ============ App autenticado (topbar + sidebar + tela) ============ -->
+  <div id="view-app" hidden>
+    <header class="topbar">
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
+      <a class="brand" href="#" id="brand-link"><span class="brand__mark">AP</span><span>Arrasta Para Cima</span></a>
+      <div class="topbar__user">
+        <span class="topbar__nome" id="topbar-nome"></span>
+        <span class="avatar" id="topbar-avatar" aria-hidden="true"></span>
+        <span class="role" id="topbar-role"></span>
+        <button type="button" class="btn btn--outline btn--sm" id="btn-sair">Sair</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" id="sidebar" aria-label="Menu lateral"></aside>
+      <div class="nav-scrim" id="nav-scrim" hidden></div>
+      <main class="main" id="main" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div id="toast-area"></div>
+  <div id="modal-root"></div>
+
+  <noscript>
+    <p style="padding:24px;font-family:sans-serif">Este aplicativo requer JavaScript habilitado.</p>
+  </noscript>
+
+  <script src="js/mock.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+  /* ==========================================================
+     Roteador — lê ?tela=Txx (ou #Txx), monta sidebar por perfil
+     e carrega telas/Txx.html via fetch (fallback inline em file://).
+     ========================================================== */
+  (function () {
+    'use strict';
+
+    var TELAS = {
+      T01: { nome: 'Login', modulo: 'Autenticação', ator: 'Ambos', rfs: 'RF01', rnf: 'RNF01' },
+      T02: { nome: 'Dashboard Recepção', modulo: 'Atendimento', ator: 'Recepcionista', rfs: 'RF01' },
+      T03: { nome: 'Registrar Óbito', modulo: 'Atendimento', ator: 'Recepcionista', rfs: 'RF02' },
+      T04: { nome: 'Registrar Velório', modulo: 'Atendimento', ator: 'Recepcionista', rfs: 'RF03' },
+      T05: { nome: 'Registrar Transporte', modulo: 'Atendimento', ator: 'Recepcionista', rfs: 'RF04' },
+      T06: { nome: 'Registrar Preparação de Corpo', modulo: 'Atendimento', ator: 'Recepcionista', rfs: 'RF05' },
+      T07: { nome: 'Registrar Sepultamento/Cremação', modulo: 'Atendimento', ator: 'Recepcionista', rfs: 'RF06' },
+      T08: { nome: 'Gerenciar Clientes', modulo: 'Financeiro', ator: 'Recepcionista', rfs: 'RF07' },
+      T09: { nome: 'Gerenciar Planos Funerários', modulo: 'Financeiro', ator: 'Recepcionista', rfs: 'RF08' },
+      T10: { nome: 'Gerenciar Contratos', modulo: 'Financeiro', ator: 'Recepcionista', rfs: 'RF09' },
+      T11: { nome: 'Controlar Pagamentos', modulo: 'Financeiro', ator: 'Recepcionista', rfs: 'RF10' },
+      T12: { nome: 'Menu Gerenciamento do Cemitério', modulo: 'Cemitério', ator: 'Coveiro', rfs: 'RF01' },
+      T13: { nome: 'Consultar Covas Disponíveis', modulo: 'Cemitério', ator: 'Coveiro', rfs: 'RF11' },
+      T14: { nome: 'Registrar Entrada/Localização de Túmulo', modulo: 'Cemitério', ator: 'Coveiro', rfs: 'RF12' },
+      T15: { nome: 'Pesquisar Registro de Túmulos', modulo: 'Cemitério', ator: 'Coveiro', rfs: 'RF13' },
+      T16: { nome: 'Registrar Manutenção', modulo: 'Cemitério', ator: 'Coveiro', rfs: 'RF14' },
+      T17: { nome: 'Registrar Exumação', modulo: 'Cemitério', ator: 'Coveiro', rfs: 'RF15' }
+    };
+
+    /* Menu por perfil — front/mapa-de-navegacao.md §2 */
+    var MENU = {
+      recepcionista: ['T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11'],
+      coveiro: ['T12', 'T13', 'T14', 'T15', 'T16', 'T17']
+    };
+    var ROTULOS = {
+      T02: 'Dashboard Recepção', T03: 'Registrar Óbito', T04: 'Velório', T05: 'Transporte',
+      T06: 'Preparação', T07: 'Sepultamento/Cremação', T08: 'Clientes', T09: 'Planos',
+      T10: 'Contratos', T11: 'Pagamentos', T12: 'Menu do Coveiro', T13: 'Covas Disponíveis',
+      T14: 'Entrada de Túmulo', T15: 'Pesquisar Túmulos', T16: 'Manutenção', T17: 'Exumação'
+    };
+    var ICONES = { T02: '🏠', T03: '📋', T04: '🕯️', T05: '🚐', T06: '🪦', T07: '⚰️', T08: '👥', T09: '📄', T10: '🧾', T11: '💰', T12: '🌿', T13: '🕳️', T14: '🏛️', T15: '🔎', T16: '🔧', T17: '⏳' };
+
+    var viewLogin = document.getElementById('view-login');
+    var viewApp = document.getElementById('view-app');
+    var main = document.getElementById('main');
+    var sidebar = document.getElementById('sidebar');
+
+    function perfilDaTela(tela) {
+      if (tela === 'T01') return null;
+      if (MENU.recepcionista.indexOf(tela) !== -1) return 'recepcionista';
+      if (MENU.coveiro.indexOf(tela) !== -1) return 'coveiro';
+      return null;
+    }
+
+    function telaPedida() {
+      var q = new URLSearchParams(window.location.search).get('tela');
+      if (q && TELAS[q.toUpperCase()]) return q.toUpperCase();
+      var h = (window.location.hash || '').replace('#', '').toUpperCase();
+      if (TELAS[h]) return h;
+      return null;
+    }
+
+    function irPara(tela) { window.location.href = 'index.html?tela=' + encodeURIComponent(tela); }
+
+    /* ---------- skeleton (fallback p/ file:// e falha de fetch) ---------- */
+    function skeletonHTML(id) {
+      var t = TELAS[id];
+      var rnf = t.rnf || 'RNF04';
+      return '<section class="screen-head">' +
+        '<span class="screen-tag">' + id + '</span>' +
+        '<div><h1>' + t.nome + '</h1>' +
+        '<p class="screen-meta">Módulo ' + t.modulo + ' · ' + t.ator + ' · <b>' + t.rfs + '</b> · ' + rnf + '</p></div>' +
+        '<span class="screen-role badge badge--info">' + t.ator + '</span>' +
+        '</section>\n<!-- preencher 3b -->';
+    }
+
+    /* ---------- sidebar ---------- */
+    function montarSidebar(perfil, telaAtiva) {
+      var itens = MENU[perfil] || [];
+      var html = '<span class="sidebar__label">' + (perfil === 'coveiro' ? 'Cemitério' : 'Recepção') + '</span>';
+      itens.forEach(function (t) {
+        html += '<a class="sidebar__link' + (t === telaAtiva ? ' is-active' : '') + '" href="?tela=' + t + '"' +
+          (t === telaAtiva ? ' aria-current="page"' : '') + '>' +
+          '<span class="ico" aria-hidden="true">' + (ICONES[t] || '•') + '</span>' +
+          '<span>' + ROTULOS[t] + '</span></a>';
+      });
+      html += '<div class="sidebar__foot"><div class="sidebar__sep"></div>' +
+        '<a class="sidebar__link" href="#" id="link-sair"><span class="ico" aria-hidden="true">↩</span>' +
+        '<span>' + (perfil === 'coveiro' ? 'Encerrar sessão' : 'Sair da conta') + '</span></a></div>';
+      sidebar.innerHTML = html;
+
+      document.getElementById('link-sair').addEventListener('click', function (e) {
+        e.preventDefault();
+        auth.logout();
+        irPara('T01');
+      });
+    }
+
+    /* ---------- carregamento da tela ---------- */
+    function carregarTela(tela) {
+      var meta = TELAS[tela];
+      document.title = tela + ' · ' + meta.nome + ' — Arrasta Para Cima';
+      ui.estadoLoading(main, 'Carregando ' + tela + '…');
+
+      /* file:// bloqueia fetch (CORS) → usa skeleton inline; http(s) → fetch real */
+      if (window.location.protocol === 'file:') {
+        main.innerHTML = skeletonHTML(tela);
+        return;
+      }
+      fetch('telas/' + tela + '.html', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function (html) { main.innerHTML = html; })
+        .catch(function () {
+          main.innerHTML = skeletonHTML(tela);
+          ui.toast('Falha ao carregar ' + tela + '; exibindo estrutura padrão.', 'aviso');
+        });
+    }
+
+    /* ---------- telas ---------- */
+    function mostrarLogin() {
+      viewApp.hidden = true;
+      viewLogin.hidden = false;
+      document.title = 'T01 · Login — Arrasta Para Cima';
+      document.getElementById('login-erro').classList.add('is-hidden');
+      setTimeout(function () { document.getElementById('login-usuario').focus(); }, 0);
+    }
+
+    function mostrarApp(tela, sessao) {
+      viewLogin.hidden = true;
+      viewApp.hidden = false;
+      document.body.classList.remove('nav-open');
+      document.getElementById('nav-scrim').hidden = true;
+
+      document.getElementById('topbar-nome').textContent = sessao.nome;
+      document.getElementById('topbar-avatar').textContent = ui.iniciais(sessao.nome);
+      document.getElementById('topbar-role').textContent = sessao.perfil === 'coveiro' ? 'Coveiro' : 'Recepcionista';
+
+      montarSidebar(sessao.perfil, tela);
+      carregarTela(tela);
+    }
+
+    /* ---------- roteador ---------- */
+    function router() {
+      var sessao = auth.getSession();
+      var pedida = telaPedida();
+      var tela = pedida || (sessao ? auth.homeDoPerfil(sessao.perfil) : 'T01');
+
+      if (tela === 'T01') { mostrarLogin(); return; }
+
+      if (!sessao) { irPara('T01'); return; }
+
+      var exigido = perfilDaTela(tela);
+      /* perfil errado / não logado → auth.requirePerfil redireciona (T01 ou menu do perfil) */
+      if (exigido && !auth.requirePerfil(exigido)) return;
+
+      mostrarApp(tela, auth.getSession());
+    }
+
+    /* ---------- login ---------- */
+    document.getElementById('form-login').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var login = document.getElementById('login-usuario').value.trim();
+      var senha = document.getElementById('login-senha').value;
+      var erroBox = document.getElementById('login-erro');
+
+      if (!login || !senha) {
+        erroBox.textContent = 'Informe login e senha.';
+        erroBox.classList.remove('is-hidden');
+        return;
+      }
+
+      var r = auth.login(login, senha);
+      if (!r.ok) {
+        erroBox.textContent = r.erro;
+        erroBox.classList.remove('is-hidden');
+        document.getElementById('login-senha').value = '';
+        document.getElementById('login-senha').focus();
+        return;
+      }
+
+      var pedida = telaPedida();
+      var alvo = (pedida && pedida !== 'T01' && perfilDaTela(pedida) === r.usuario.perfil)
+        ? pedida
+        : auth.homeDoPerfil(r.usuario.perfil);
+      window.location.href = 'index.html?tela=' + alvo;
+    });
+
+    /* ---------- topbar / drawer ---------- */
+    document.getElementById('btn-sair').addEventListener('click', function () {
+      auth.logout();
+      irPara('T01');
+    });
+    document.getElementById('brand-link').addEventListener('click', function (e) {
+      e.preventDefault();
+      var s = auth.getSession();
+      irPara(s ? auth.homeDoPerfil(s.perfil) : 'T01');
+    });
+    document.getElementById('menu-btn').addEventListener('click', function () {
+      var aberto = document.body.classList.toggle('nav-open');
+      this.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+      document.getElementById('nav-scrim').hidden = !aberto;
+    });
+    document.getElementById('nav-scrim').addEventListener('click', function () {
+      document.body.classList.remove('nav-open');
+      this.hidden = true;
+      document.getElementById('menu-btn').setAttribute('aria-expanded', 'false');
+    });
+
+    /* fecha o drawer ao navegar (links da sidebar) */
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('.sidebar__link')) {
+        document.body.classList.remove('nav-open');
+        document.getElementById('nav-scrim').hidden = true;
+      }
+    });
+
+    window.addEventListener('hashchange', router);
+    window.addEventListener('popstate', router);
+
+    router();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!-- T02 · Dashboard Recepção (RF01) -->
+<section class="screen-head">
+  <span class="screen-tag">T02</span>
+  <div>
+    <h1>Dashboard Recepção</h1>
+    <p class="screen-meta">Módulo Atendimento · Recepcionista · <b>RF01</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Recepcionista</span>
+</section>
+
+<style>
+  .tela-painel { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--sp-5); align-items: start; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
+  .kv dt { color: var(--text-muted); }
+  .kv dd { margin: 0; font-family: var(--font-title); font-weight: 600; color: var(--c-primary-dark); }
+  .stat__d { font-size: 13px; color: var(--text-muted); margin: 4px 0 0; }
+  .screen-foot__label { font-family: var(--font-title); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+  @media (max-width: 768px) { .tela-painel, .tela-painel .grid-2 { grid-template-columns: minmax(0,1fr); } }
+</style>
+
+<!-- resumo (dados do mock) — estado loading curto ao montar -->
+<div id="t02-stats-box">
+  <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando resumo da recepção…</span></div>
+</div>
+
+<div class="card">
+  <h2 class="card__title">Atalhos de atendimento</h2>
+  <p class="card__sub">Fluxo: óbito (T03) → velório/transporte/preparação → sepultamento (T07) → financeiro (T08–T11).</p>
+  <div class="shortcut-grid">
+    <a class="shortcut" href="?tela=T03">
+      <span class="shortcut__icon" aria-hidden="true">📋</span>
+      <span class="shortcut__title">Registrar Óbito</span>
+      <p class="shortcut__desc">Dados do falecido, data da morte, idade e CRM do legista (RF02).</p>
+    </a>
+    <a class="shortcut" href="?tela=T04">
+      <span class="shortcut__icon" aria-hidden="true">🕯️</span>
+      <span class="shortcut__title">Registrar Velório</span>
+      <p class="shortcut__desc">Data, horário, local (funerária/residência) e endereço (RF03).</p>
+    </a>
+    <a class="shortcut" href="?tela=T05">
+      <span class="shortcut__icon" aria-hidden="true">🚐</span>
+      <span class="shortcut__title">Registrar Transporte</span>
+      <p class="shortcut__desc">Origem, destino, data/hora e veículo (RF04).</p>
+    </a>
+    <a class="shortcut" href="?tela=T06">
+      <span class="shortcut__icon" aria-hidden="true">🪦</span>
+      <span class="shortcut__title">Preparação de Corpo</span>
+      <p class="shortcut__desc">Tipo de procedimento, data/hora, responsável e observações (RF05).</p>
+    </a>
+    <a class="shortcut" href="?tela=T07">
+      <span class="shortcut__icon" aria-hidden="true">⚰️</span>
+      <span class="shortcut__title">Sepultamento / Cremação</span>
+      <p class="shortcut__desc">Tipo, data/hora, status e destinação da cova (RF06).</p>
+    </a>
+    <a class="shortcut" href="?tela=T08">
+      <span class="shortcut__icon" aria-hidden="true">👥</span>
+      <span class="shortcut__title">Clientes</span>
+      <p class="shortcut__desc">Cadastrar, consultar, alterar e inativar clientes (RF07).</p>
+    </a>
+    <a class="shortcut" href="?tela=T09">
+      <span class="shortcut__icon" aria-hidden="true">📄</span>
+      <span class="shortcut__title">Planos Funerários</span>
+      <p class="shortcut__desc">Cadastrar e atualizar planos e serviços inclusos (RF08).</p>
+    </a>
+    <a class="shortcut" href="?tela=T10">
+      <span class="shortcut__icon" aria-hidden="true">🧾</span>
+      <span class="shortcut__title">Contratos</span>
+      <p class="shortcut__desc">Criar contrato e vincular serviços/plano (RF09).</p>
+    </a>
+    <a class="shortcut" href="?tela=T11">
+      <span class="shortcut__icon" aria-hidden="true">💰</span>
+      <span class="shortcut__title">Pagamentos</span>
+      <p class="shortcut__desc">Registrar pagamento e consultar situação (RF10).</p>
+    </a>
+  </div>
+</div>
+
+<div class="tela-painel">
+  <div class="card">
+    <div class="toolbar">
+      <h2 class="card__title" style="margin:0">Últimos óbitos</h2>
+      <span class="toolbar__spacer"></span>
+      <a class="btn btn--primary btn--sm" href="?tela=T03">+ Novo óbito</a>
+    </div>
+    <div id="t02-tabela">
+      <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando atendimentos…</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card__title">Sessão</h2>
+    <dl class="kv">
+      <dt>Usuário</dt><dd id="t02-usuario">—</dd>
+      <dt>Login</dt><dd id="t02-login">—</dd>
+      <dt>Perfil</dt><dd id="t02-perfil">—</dd>
+      <dt>Turno / setor</dt><dd id="t02-turno">—</dd>
+    </dl>
+    <div class="form-actions">
+      <button class="btn btn--danger btn--sm" type="button" id="t02-sair">Sair da conta</button>
+    </div>
+    <p class="hint">A sessão é encerrada em <b>T01</b> (RF01).</p>
+  </div>
+</div>
+
+<nav class="screen-foot">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T03"><b>T03</b>&nbsp;Registrar Óbito</a>
+  <a class="chip" href="?tela=T08"><b>T08</b>&nbsp;Clientes</a>
+  <a class="chip" href="?tela=T10"><b>T10</b>&nbsp;Contratos</a>
+  <a class="chip" href="?tela=T11"><b>T11</b>&nbsp;Pagamentos</a>
+</nav>
+
+<!-- boot: <script> via innerHTML não executa; o gatilho abaixo injeta este bloco ao montar -->
+<script type="text/plain" id="boot-t02">
+(function () {
+  'use strict';
+
+  var statsBox = document.getElementById('t02-stats-box');
+  var tabelaBox = document.getElementById('t02-tabela');
+  if (!statsBox || statsBox.getAttribute('data-pronto')) return;
+  statsBox.setAttribute('data-pronto', '1');
+
+  /* ---------- sessão (RF01) ---------- */
+  var sessao = auth.getSession() || {};
+  document.getElementById('t02-usuario').textContent = sessao.nome || '—';
+  document.getElementById('t02-login').textContent = sessao.login || '—';
+  document.getElementById('t02-perfil').textContent = sessao.perfil === 'coveiro' ? 'Coveiro' : 'Recepcionista';
+  var usuario = db.get('usuarios', sessao.id);
+  document.getElementById('t02-turno').textContent = (usuario && (usuario.turno || usuario.setorResponsavel)) || '—';
+
+  document.getElementById('t02-sair').addEventListener('click', function () {
+    auth.logout();
+    location.href = '?tela=T01';
+  });
+
+  /* ---------- estados loading (curtos) ao montar ---------- */
+  ui.estadoLoading(statsBox, 'Carregando resumo da recepção…');
+  ui.estadoLoading(tabelaBox, 'Carregando atendimentos…');
+  setTimeout(montar, 300);
+
+  function isoHoje() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function stat(k, v, d) {
+    return '<div class="stat">' +
+      '<p class="stat__k">' + k + '</p>' +
+      '<p class="stat__v">' + v + '</p>' +
+      '<p class="stat__d">' + d + '</p>' +
+      '</div>';
+  }
+
+  function montar() {
+    var hoje = isoHoje();
+    var mes = hoje.slice(0, 7);
+    var obitos = db.list('obitos');
+    var contratos = db.list('contratos');
+    var pagamentos = db.list('pagamentos');
+    var covas = db.list('covas');
+
+    statsBox.innerHTML = '<div class="stats">' +
+      stat('Óbitos hoje', obitos.filter(function (o) { return o.dataMorte === hoje; }).length, 'em ' + ui.formatarData(hoje)) +
+      stat('Óbitos no mês', obitos.filter(function (o) { return String(o.dataMorte).slice(0, 7) === mes; }).length, 'mês corrente') +
+      stat('Contratos ativos', contratos.filter(function (c) { return c.status === 'Ativo'; }).length, 'vigentes (RF09)') +
+      stat('Pagamentos em atraso', pagamentos.filter(function (p) { return p.status === 'Em atraso'; }).length, 'pendências (RF10)') +
+      stat('Covas disponíveis', covas.filter(function (c) { return c.disponivel === true; }).length, 'livres p/ destinação (RF11)') +
+      '</div>';
+
+    var linhas = obitos.slice().sort(function (a, b) {
+      return String(b.dataMorte).localeCompare(String(a.dataMorte));
+    }).slice(0, 6);
+
+    tabelaBox.innerHTML = ui.renderTabela(
+      [
+        { chave: 'nomeFalecido', titulo: 'Falecido' },
+        { chave: 'dataMorte', titulo: 'Óbito', tipo: 'data' },
+        { chave: 'idade', titulo: 'Idade' },
+        { chave: 'crmMedicoLegista', titulo: 'Legista' }
+      ],
+      linhas,
+      [
+        { rotulo: 'Velório', classe: 'btn--outline', tela: 'T04' },
+        { rotulo: 'Sepultar', classe: 'btn--outline', tela: 'T07' }
+      ],
+      { vazio: 'Nenhum óbito registrado ainda. Use "Novo óbito" para começar.' }
+    );
+  }
+})();
+</script>
+<img src="data:," alt="" aria-hidden="true" style="position:absolute;width:0;height:0;border:0" onerror="(function(){var b=document.getElementById('boot-t02');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" onload="(function(){var b=document.getElementById('boot-t02');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()"></svg>

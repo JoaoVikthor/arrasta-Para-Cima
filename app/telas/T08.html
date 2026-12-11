@@ -1,0 +1,257 @@
+<!-- T08 · Gerenciar Clientes · RF07 -->
+<section class="screen-head">
+  <span class="screen-tag">T08</span>
+  <div>
+    <h1>Gerenciar Clientes</h1>
+    <p class="screen-meta">Módulo Financeiro · Recepcionista · <b>RF07</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Recepcionista</span>
+</section>
+
+<style>
+/* T08 · tabela empilha em card ≤768px (RNF04) */
+@media (max-width: 768px) {
+  #t08-lista .table-wrap { overflow: visible; border: 0; background: transparent; border-radius: 0; }
+  #t08-lista .table { min-width: 0; display: block; }
+  #t08-lista .table thead { display: none; }
+  #t08-lista .table tbody { display: block; }
+  #t08-lista .table tbody tr {
+    display: block; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--r-lg); box-shadow: var(--sh-2);
+    margin: 0 0 var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-2);
+  }
+  #t08-lista .table tbody tr:last-child { margin-bottom: var(--sp-3); }
+  #t08-lista .table tbody td {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--sp-3); padding: 10px 0; text-align: left !important;
+    border-bottom: 1px dashed var(--border);
+  }
+  #t08-lista .table tbody tr td:last-child { border-bottom: 0; }
+  #t08-lista .table tbody td::before {
+    flex: 0 0 auto; font-family: var(--font-title); font-size: 12px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted);
+  }
+  #t08-lista .table tbody td:nth-child(1)::before { content: 'Nome'; }
+  #t08-lista .table tbody td:nth-child(2)::before { content: 'CPF'; }
+  #t08-lista .table tbody td:nth-child(3)::before { content: 'Telefone'; }
+  #t08-lista .table tbody td:nth-child(4)::before { content: 'Status'; }
+  #t08-lista .table tbody td:nth-child(5)::before { content: 'Ações'; }
+}
+</style>
+
+<div class="toolbar">
+  <input class="input search" type="search" id="t08-busca" autocomplete="off"
+         placeholder="Buscar por nome, CPF ou telefone" aria-label="Buscar clientes">
+  <span class="toolbar__spacer"></span>
+  <button type="button" class="btn btn--primary" id="t08-novo">+ Novo cliente</button>
+</div>
+
+<div id="t08-lista" role="region" aria-label="Lista de clientes"></div>
+
+<section class="screen-foot">
+  <a class="chip" href="?tela=T02">Dashboard (T02)</a>
+  <a class="chip" href="?tela=T09">Planos (T09)</a>
+  <a class="chip" href="?tela=T10">Contratos (T10)</a>
+  <a class="chip" href="?tela=T11">Pagamentos (T11)</a>
+</section>
+
+<script type="text/tela" id="t08-code">
+(function () {
+  'use strict';
+
+  var ENT = 'clientes';
+  var lista = document.getElementById('t08-lista');
+  var busca = document.getElementById('t08-busca');
+  var termo = '';
+
+  if (!lista || !busca) return;
+  if (lista.getAttribute('data-init') === '1') return;
+  lista.setAttribute('data-init', '1');
+
+  /* ---------------- dados ---------------- */
+  function filtrar() {
+    var todos = db.list(ENT);
+    var t = termo.trim().toLowerCase();
+    if (!t) return todos;
+    return todos.filter(function (c) {
+      return [c.nome, c.cpf, c.telefone, c.endereco].some(function (v) {
+        return String(v == null ? '' : v).toLowerCase().indexOf(t) > -1;
+      });
+    });
+  }
+
+  var COLUNAS = [
+    { chave: 'nome', titulo: 'Nome' },
+    { chave: 'cpf', titulo: 'CPF' },
+    { chave: 'telefone', titulo: 'Telefone' },
+    { chave: 'status', titulo: 'Status',
+      formatar: function (v, l) { return ui.badge(l.ativo === false ? 'Inativo' : 'Ativo'); } }
+  ];
+
+  function acoes(l) {
+    var h = '<button type="button" class="btn btn--sm btn--outline" data-acao="editar" data-id="' +
+      l.id + '">Editar</button>';
+    if (l.ativo === false) {
+      h += '<button type="button" class="btn btn--sm btn--primary" data-acao="reativar" data-id="' +
+        l.id + '">Reativar</button>';
+    } else {
+      h += '<button type="button" class="btn btn--sm btn--danger" data-acao="inativar" data-id="' +
+        l.id + '">Inativar</button>';
+    }
+    return h;
+  }
+
+  function render() {
+    var linhas = filtrar();
+    lista.innerHTML = ui.renderTabela(COLUNAS, linhas, acoes, {
+      vazio: termo
+        ? 'Nenhum cliente encontrado para "' + termo + '".'
+        : 'Nenhum cliente cadastrado. Use "Novo cliente" para começar.'
+    });
+  }
+
+  /* ---------------- formulário (modal) ---------------- */
+  function campo(id, nome, rotulo, tipo, valor, dica) {
+    return '<div class="field">' +
+      '<label class="label" for="' + id + '">' + rotulo + ' <span class="req">*</span></label>' +
+      '<input class="input" type="' + tipo + '" id="' + id + '" name="' + nome + '" ' +
+      'placeholder="' + ui.escapeHTML(dica || '') + '" ' +
+      'value="' + ui.escapeHTML(valor == null ? '' : valor) + '">' +
+      '</div>';
+  }
+
+  function abrirForm(id) {
+    var atual = id ? db.get(ENT, id) : null;
+    var form = null;
+
+    var corpo =
+      '<form id="t08-form" novalidate autocomplete="off">' +
+        campo('t08-nome', 'nome', 'Nome completo', 'text', atual && atual.nome, 'Ex.: Ana Luiza Silva') +
+        campo('t08-cpf', 'cpf', 'CPF', 'text', atual && atual.cpf, '000.000.000-00') +
+        campo('t08-tel', 'telefone', 'Telefone', 'tel', atual && atual.telefone, '(94) 99999-0000') +
+        '<div class="field">' +
+          '<label class="label" for="t08-end">Endereço <span class="req">*</span></label>' +
+          '<textarea class="textarea" id="t08-end" name="endereco" ' +
+          'placeholder="Rua, número, bairro">' +
+          ui.escapeHTML(atual && atual.endereco ? atual.endereco : '') +
+          '</textarea>' +
+        '</div>' +
+      '</form>';
+
+    function salvar() {
+      if (!form) return;
+      var r = ui.validarForm(form, {
+        nome: { obrigatorio: true, min: 3, mensagem: 'Informe o nome completo (mín. 3 letras).' },
+        cpf: { obrigatorio: true, mensagem: 'CPF é obrigatório.' },
+        telefone: { obrigatorio: true, mensagem: 'Telefone é obrigatório.' },
+        endereco: { obrigatorio: true, min: 5, mensagem: 'Informe o endereço (mín. 5 caracteres).' }
+      });
+      var ok = r.ok;
+      var inCpf = form.querySelector('[name="cpf"]');
+      var inTel = form.querySelector('[name="telefone"]');
+
+      if (ok && inCpf.value.replace(/\D/g, '').length !== 11) {
+        ui.marcarErro(inCpf, 'CPF deve conter 11 dígitos.');
+        inCpf.focus();
+        ok = false;
+      }
+      if (ok && inTel.value.replace(/\D/g, '').length < 10) {
+        ui.marcarErro(inTel, 'Informe DDD + número (mín. 10 dígitos).');
+        inTel.focus();
+        ok = false;
+      }
+      if (!ok) { ui.toast('Corrija os campos destacados.', 'erro'); return; }
+
+      var dados = {
+        nome: form.querySelector('[name="nome"]').value.trim(),
+        cpf: inCpf.value.trim(),
+        telefone: inTel.value.trim(),
+        endereco: form.querySelector('[name="endereco"]').value.trim()
+      };
+      if (atual) dados.id = atual.id;
+      db.save(ENT, dados);
+
+      ui.fecharModal();
+      ui.toast(atual ? 'Cliente atualizado com sucesso.' : 'Cliente cadastrado com sucesso.', 'sucesso');
+      render();
+    }
+
+    ui.abrirModal(atual ? 'Editar cliente' : 'Novo cliente', corpo, {
+      acoes: [
+        { rotulo: 'Cancelar', classe: 'btn--outline' },
+        { rotulo: 'Salvar', classe: 'btn--primary', fecha: false, aoClicar: salvar }
+      ],
+      aoAbrir: function (backdrop) {
+        form = backdrop.querySelector('form');
+        if (!form) return;
+        form.addEventListener('submit', function (e) { e.preventDefault(); salvar(); });
+
+        function aplicarMascara(el, fn) {
+          if (!el) return;
+          el.value = fn(el.value);
+          el.addEventListener('input', function () { this.value = fn(this.value); });
+        }
+        aplicarMascara(form.querySelector('[name="cpf"]'), ui.mascaraCPF);
+        aplicarMascara(form.querySelector('[name="telefone"]'), ui.mascaraTelefone);
+
+        Array.prototype.forEach.call(form.querySelectorAll('[name]'), function (el) {
+          el.addEventListener('input', function () { ui.limparErro(this); });
+        });
+
+        var primeiro = form.querySelector('[name="nome"]');
+        if (primeiro) primeiro.focus();
+      }
+    });
+  }
+
+  /* ---------------- inativar (soft delete) / reativar ---------------- */
+  function inativar(id) {
+    var c = db.get(ENT, id);
+    if (!c) return;
+    ui.confirmar({
+      titulo: 'Inativar cliente',
+      mensagem: 'Deseja inativar "' + c.nome + '"? O registro NÃO será excluído: ficará com status ' +
+        'Inativo (exclusão lógica) e poderá ser reativado quando desejar.',
+      rotuloOk: 'Inativar',
+      aoConfirmar: function () {
+        db.inativar(ENT, id);
+        ui.toast('Cliente inativado — registro mantido no banco.', 'aviso');
+        render();
+      }
+    });
+  }
+
+  function reativar(id) {
+    var c = db.get(ENT, id);
+    if (!c) return;
+    c.ativo = true;
+    db.save(ENT, c);
+    ui.toast('Cliente reativado com sucesso.', 'sucesso');
+    render();
+  }
+
+  /* ---------------- eventos ---------------- */
+  function aoClicar(e) {
+    var btn = e.target.closest ? e.target.closest('[data-acao]') : null;
+    if (!btn || !lista.contains(btn)) return;
+    var id = Number(btn.getAttribute('data-id'));
+    var acao = btn.getAttribute('data-acao');
+    if (acao === 'editar') abrirForm(id);
+    else if (acao === 'inativar') inativar(id);
+    else if (acao === 'reativar') reativar(id);
+  }
+
+  function init() {
+    ui.estadoLoading(lista, 'Carregando clientes…');
+    busca.addEventListener('input', function () { termo = this.value; render(); });
+    document.getElementById('t08-novo').addEventListener('click', function () { abrirForm(null); });
+    lista.addEventListener('click', aoClicar);
+    setTimeout(render, 150);
+  }
+
+  init();
+})();
+</script>
+<img class="tela-boot" alt="" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0"
+     src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+     onload="(function(){var s=document.getElementById('t08-code');if(!s||s.getAttribute('data-boot'))return;s.setAttribute('data-boot','1');new Function(s.textContent)();})()">

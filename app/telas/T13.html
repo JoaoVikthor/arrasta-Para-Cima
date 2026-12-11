@@ -1,0 +1,161 @@
+<!-- T13 · Consultar Covas Disponíveis · RF11 -->
+<section class="screen-head">
+  <span class="screen-tag">T13</span>
+  <div>
+    <h1>Consultar Covas Disponíveis</h1>
+    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF11</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Coveiro</span>
+</section>
+
+<div class="alert alert--info">
+  Lista filtrada por <b>disponivel = true</b> (RF11). A reserva confirma a cova e libera o registro de entrada em <b>T14</b>.
+</div>
+
+<div class="toolbar">
+  <div class="search">
+    <label class="label" for="t13-quadra">Quadra</label>
+    <select class="select" id="t13-quadra" name="quadra">
+      <option value="">Todas as quadras</option>
+    </select>
+  </div>
+  <div class="search">
+    <label class="label" for="t13-lote">Lote</label>
+    <select class="select" id="t13-lote" name="lote">
+      <option value="">Todos os lotes</option>
+    </select>
+  </div>
+  <div class="form-actions">
+    <button type="button" class="btn btn--primary" id="t13-filtrar">Filtrar</button>
+    <button type="button" class="btn btn--outline" id="t13-limpar">Limpar</button>
+  </div>
+</div>
+
+<p class="hint" id="t13-contagem" aria-live="polite">Carregando covas…</p>
+<div id="t13-tabela">
+  <div class="loading">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Carregando covas disponíveis…</span>
+  </div>
+</div>
+
+<nav class="screen-foot" aria-label="Navegação">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
+  <a class="chip" href="?tela=T14"><b>T14</b> Entrada de túmulo</a>
+  <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar túmulos</a>
+</nav>
+
+<style>
+  .screen-foot__label{font-family:var(--font-title);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+  @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<script type="text/x-tela" id="apc-codigo-t13">
+(function () {
+  'use strict';
+
+  var selQuadra = document.getElementById('t13-quadra');
+  var selLote = document.getElementById('t13-lote');
+  var alvo = document.getElementById('t13-tabela');
+  var contagem = document.getElementById('t13-contagem');
+  if (!selQuadra || !selLote || !alvo) return;
+
+  var COLUNAS = [
+    { chave: 'quadra', titulo: 'Quadra', formatar: function (v) { return 'Quadra ' + v; } },
+    { chave: 'lote', titulo: 'Lote' },
+    { chave: 'numero', titulo: 'Nº', classe: 'num' },
+    { chave: 'disponivel', titulo: 'Status', formatar: function (v) { return ui.badge(v ? 'Disponível' : 'Ocupado'); } }
+  ];
+  var ACOES = [{ rotulo: 'Reservar', classe: 'btn--primary', acao: 'reservar' }];
+
+  function opcoesQuadras() {
+    var vistas = {};
+    db.list('covas').forEach(function (c) { vistas[String(c.quadra)] = true; });
+    return Object.keys(vistas).sort();
+  }
+
+  function opcoesLotes(quadra) {
+    var vistas = {};
+    db.list('covas').forEach(function (c) {
+      if (!quadra || String(c.quadra) === quadra) vistas[String(c.lote)] = true;
+    });
+    return Object.keys(vistas).sort();
+  }
+
+  function montarSelect(sel, valores, rotuloTodos) {
+    var atual = sel.value;
+    sel.innerHTML = '<option value="">' + rotuloTodos + '</option>' +
+      valores.map(function (v) { return '<option value="' + ui.escapeHTML(v) + '">' + ui.escapeHTML(v) + '</option>'; }).join('');
+    if (valores.indexOf(atual) !== -1) sel.value = atual;
+  }
+
+  function filtradas() {
+    var quadra = selQuadra.value;
+    var lote = selLote.value;
+    return db.list('covas').filter(function (c) {
+      return c.disponivel === true &&
+        (!quadra || String(c.quadra) === quadra) &&
+        (!lote || String(c.lote) === lote);
+    });
+  }
+
+  function render() {
+    if (!alvo.isConnected) return;
+    var linhas = filtradas();
+    alvo.innerHTML = ui.renderTabela(COLUNAS, linhas, ACOES, {
+      vazio: 'Nenhuma cova disponível com os filtros selecionados.'
+    });
+    if (contagem) {
+      contagem.textContent = linhas.length === 1
+        ? '1 cova disponível.'
+        : linhas.length + ' covas disponíveis.';
+    }
+  }
+
+  function reservar(id) {
+    var cova = db.get('covas', id);
+    if (!cova) return;
+    if (cova.disponivel === false) {
+      ui.toast('Esta cova já não está disponível.', 'aviso');
+      render();
+      return;
+    }
+    ui.confirmar({
+      titulo: 'Reservar cova',
+      mensagem: 'Reservar a cova Quadra ' + cova.quadra + ' · lote ' + cova.lote + ' · nº ' + cova.numero +
+        '? Ela deixará de aparecer como disponível (RF11) e poderá ser usada em T14.',
+      rotuloOk: 'Reservar',
+      aoConfirmar: function () {
+        db.save('covas', { id: cova.id, disponivel: false });
+        ui.toast('Cova reservada. Registre a entrada em T14 (RF12).', 'sucesso');
+        render();
+      }
+    });
+  }
+
+  alvo.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-acao="reservar"]') : null;
+    if (!btn) return;
+    reservar(btn.getAttribute('data-id'));
+  });
+
+  selQuadra.addEventListener('change', function () {
+    montarSelect(selLote, opcoesLotes(selQuadra.value), 'Todos os lotes');
+    render();
+  });
+  selLote.addEventListener('change', render);
+  document.getElementById('t13-filtrar').addEventListener('click', render);
+  document.getElementById('t13-limpar').addEventListener('click', function () {
+    selQuadra.value = '';
+    montarSelect(selLote, opcoesLotes(''), 'Todos os lotes');
+    ui.toast('Filtros limpos.', 'info');
+    render();
+  });
+
+  montarSelect(selQuadra, opcoesQuadras(), 'Todas as quadras');
+  montarSelect(selLote, opcoesLotes(''), 'Todos os lotes');
+  setTimeout(render, 120);
+})();
+</script>
+<details open hidden ontoggle="(function(){var c=document.getElementById('apc-codigo-t13');if(window.__apcT13===c)return;window.__apcT13=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>

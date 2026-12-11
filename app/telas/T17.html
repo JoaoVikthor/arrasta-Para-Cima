@@ -1,0 +1,240 @@
+<!-- T17 · Registrar Exumação · RF15 -->
+<section class="screen-head">
+  <span class="screen-tag">T17</span>
+  <div>
+    <h1>Registrar Exumação</h1>
+    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF15</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Coveiro</span>
+</section>
+
+<div class="alert alert--warn">
+  Antes de agendar, o sistema verifica a <b>elegibilidade</b> do túmulo (RF15): entrada registrada há <b>5 anos ou mais</b>. Não elegível → registro bloqueado.
+</div>
+
+<form class="card" id="t17-form" novalidate>
+  <h2 class="card__title">Dados da exumação</h2>
+  <p class="card__sub">Campos da entidade <b>Exumacao</b> (RF15).</p>
+
+  <div class="field">
+    <label class="label" for="t17-tumulo">Túmulo (RF13) <span class="req">*</span></label>
+    <select class="select" id="t17-tumulo" name="tumulo" required>
+      <option value="">Selecione o túmulo</option>
+    </select>
+  </div>
+
+  <div id="t17-elegibilidade" aria-live="polite"></div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label class="label" for="t17-data">Data agendada <span class="req">*</span></label>
+      <input class="input" type="date" id="t17-data" name="dataAgendada" required>
+    </div>
+    <div class="field">
+      <label class="label" for="t17-status">Status <span class="req">*</span></label>
+      <select class="select" id="t17-status" name="status" required>
+        <option value="">Selecione o status</option>
+        <option value="Agendada">Agendada</option>
+        <option value="Concluída">Concluída</option>
+        <option value="Cancelada">Cancelada</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="label" for="t17-motivo">Motivo <span class="req">*</span></label>
+    <textarea class="textarea" id="t17-motivo" name="motivo" placeholder="Recomendação da família, obras, troca de local, processo judicial..." required></textarea>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit" id="t17-salvar">Agendar exumação</button>
+    <button class="btn btn--outline" type="reset" id="t17-reset">Cancelar</button>
+  </div>
+</form>
+
+<div class="card">
+  <h2 class="card__title">Exumações</h2>
+  <div id="t17-tabela">
+    <div class="loading">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Carregando exumações…</span>
+    </div>
+  </div>
+</div>
+
+<nav class="screen-foot" aria-label="Navegação">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar túmulos</a>
+  <a class="chip" href="?tela=T16"><b>T16</b> Manutenção</a>
+  <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
+</nav>
+
+<style>
+  .screen-foot__label{font-family:var(--font-title);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+  @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<script type="text/x-tela" id="apc-codigo-t17">
+(function () {
+  'use strict';
+
+  var ANOS_MINIMOS = 5;
+
+  var form = document.getElementById('t17-form');
+  var alvo = document.getElementById('t17-tabela');
+  var painel = document.getElementById('t17-elegibilidade');
+  if (!form || !alvo || !painel) return;
+
+  var selTumulo = form.querySelector('[name="tumulo"]');
+  var statusAtual = null;
+
+  var COLUNAS = [
+    { chave: 'tumuloId', titulo: 'Túmulo', formatar: function (v) { return ui.escapeHTML(codigoTumulo(v)); } },
+    { chave: 'dataAgendada', titulo: 'Data agendada', tipo: 'data' },
+    { chave: 'motivo', titulo: 'Motivo', formatar: function (v) {
+        var t = String(v == null ? '' : v);
+        return ui.escapeHTML(t.length > 48 ? t.slice(0, 45) + '…' : t);
+      } },
+    { chave: 'status', titulo: 'Status', tipo: 'badge' }
+  ];
+
+  function codigoTumulo(id) {
+    if (id == null) return '—';
+    var t = db.get('tumulos', id);
+    return t ? t.codigoLocalizacao : '—';
+  }
+
+  function paraData(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+
+  /* RF15 — regra simples de elegibilidade: entrada há ANOS_MINIMOS anos ou mais */
+  function elegibilidade(tumulo) {
+    if (!tumulo) return { ok: false, msg: 'Selecione o túmulo para verificar a elegibilidade.' };
+
+    var entrada = paraData(tumulo.dataEntrada);
+    if (!entrada) return { ok: false, msg: 'Túmulo sem data de entrada registrada (RF12) — não é possível verificar.' };
+    if (String(tumulo.status).toLowerCase() === 'exumado') return { ok: false, msg: 'Túmulo já exumado — novo registro bloqueado.' };
+
+    var hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    var limite = new Date(entrada.getFullYear() + ANOS_MINIMOS, entrada.getMonth(), entrada.getDate());
+
+    var anos = hoje.getFullYear() - entrada.getFullYear();
+    if (hoje.getMonth() < entrada.getMonth() || (hoje.getMonth() === entrada.getMonth() && hoje.getDate() < entrada.getDate())) anos--;
+
+    if (hoje < limite) {
+      return {
+        ok: false,
+        msg: 'Não elegível: entrada em ' + ui.formatarData(tumulo.dataEntrada) + ' (há ' + anos +
+          ' ano(s)). Mínimo de ' + ANOS_MINIMOS + ' anos para exumação.'
+      };
+    }
+    return {
+      ok: true,
+      msg: 'Elegível: entrada em ' + ui.formatarData(tumulo.dataEntrada) + ' (há ' + anos + ' anos — mínimo de ' + ANOS_MINIMOS + ' anos atendido).'
+    };
+  }
+
+  function pintarElegibilidade() {
+    var tumulo = selTumulo.value ? db.get('tumulos', selTumulo.value) : null;
+    statusAtual = elegibilidade(tumulo);
+
+    if (!tumulo) {
+      painel.innerHTML = '';
+      return;
+    }
+    var classe = statusAtual.ok ? 'alert--success' : 'alert--error';
+    var icone = statusAtual.ok ? '✔' : '✖';
+    painel.innerHTML = '<div class="alert ' + classe + '" id="t17-eleg-msg" role="alert">' +
+      '<span aria-hidden="true">' + icone + '</span>' +
+      '<span><b>Verificação de elegibilidade:</b> ' + ui.escapeHTML(statusAtual.msg) + '</span></div>';
+  }
+
+  function montarTumulos() {
+    var atual = selTumulo.value;
+    var tumulos = db.list('tumulos');
+    selTumulo.innerHTML = '<option value="">Selecione o túmulo</option>' +
+      tumulos.map(function (t) {
+        return '<option value="' + t.id + '">' + ui.escapeHTML(t.codigoLocalizacao + ' · entrada ' + ui.formatarData(t.dataEntrada)) + '</option>';
+      }).join('');
+    if (atual && Array.prototype.some.call(selTumulo.options, function (o) { return o.value === atual; })) {
+      selTumulo.value = atual;
+    }
+    if (!tumulos.length) {
+      selTumulo.innerHTML = '<option value="">Nenhum túmulo — registre em T14</option>';
+      selTumulo.disabled = true;
+    } else {
+      selTumulo.disabled = false;
+    }
+  }
+
+  function renderTabela() {
+    if (!alvo.isConnected) return;
+    var linhas = db.list('exumacoes').sort(function (a, b) { return b.id - a.id; });
+    alvo.innerHTML = ui.renderTabela(COLUNAS, linhas, null, { vazio: 'Nenhuma exumação registrada.' });
+  }
+
+  selTumulo.addEventListener('change', pintarElegibilidade);
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var regras = {
+      tumulo: { obrigatorio: true, mensagemObrigatorio: 'Selecione o túmulo.' },
+      dataAgendada: { obrigatorio: true, mensagemObrigatorio: 'Informe a data agendada.' },
+      status: { obrigatorio: true, mensagemObrigatorio: 'Selecione o status.' },
+      motivo: { obrigatorio: true, min: 5, mensagemObrigatorio: 'Informe o motivo.', mensagem: 'Descreva o motivo com ao menos 5 caracteres.' }
+    };
+    var r = ui.validarForm(form, regras);
+    if (!r.ok) {
+      ui.toast('Corrija os campos destacados.', 'erro');
+      return;
+    }
+
+    pintarElegibilidade();
+    if (!statusAtual || !statusAtual.ok) {
+      var msg = statusAtual ? statusAtual.msg : 'Túmulo não selecionado.';
+      ui.toast('Exumação bloqueada — ' + msg, 'erro');
+      var erro = document.getElementById('t17-eleg-msg');
+      if (erro) erro.scrollIntoView({ block: 'center' });
+      selTumulo.focus();
+      return;
+    }
+
+    var tumuloId = Number(selTumulo.value);
+    db.save('exumacoes', {
+      dataAgendada: form.dataAgendada.value,
+      motivo: form.motivo.value.trim(),
+      status: form.status.value,
+      tumuloId: tumuloId
+    });
+
+    ui.toast('Exumação agendada para ' + codigoTumulo(tumuloId) + ' em ' + ui.formatarData(form.dataAgendada.value) + '.', 'sucesso');
+    form.reset();
+    painel.innerHTML = '';
+    statusAtual = null;
+    montarTumulos();
+    renderTabela();
+  });
+
+  document.getElementById('t17-reset').addEventListener('click', function () {
+    setTimeout(function () {
+      painel.innerHTML = '';
+      statusAtual = null;
+      ui.toast('Formulário limpo.', 'info');
+    }, 0);
+  });
+
+  var param = new URLSearchParams(window.location.search).get('tumulo');
+  montarTumulos();
+  if (param && db.get('tumulos', param)) {
+    selTumulo.value = String(param);
+    pintarElegibilidade();
+  }
+  setTimeout(renderTabela, 120);
+})();
+</script>
+<details open hidden ontoggle="(function(){var c=document.getElementById('apc-codigo-t17');if(window.__apcT17===c)return;window.__apcT17=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>

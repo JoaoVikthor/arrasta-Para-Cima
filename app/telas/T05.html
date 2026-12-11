@@ -1,0 +1,187 @@
+<!-- T05 · Registrar Transporte (RF04) -->
+<section class="screen-head">
+  <span class="screen-tag">T05</span>
+  <div>
+    <h1>Registrar Transporte</h1>
+    <p class="screen-meta">Módulo Atendimento · Recepcionista · <b>RF04</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Recepcionista</span>
+</section>
+
+<style>
+  .tela-painel { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--sp-5); align-items: start; }
+  .screen-foot__label { font-family: var(--font-title); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+  @media (max-width: 768px) { .tela-painel, .tela-painel .grid-2 { grid-template-columns: minmax(0,1fr); } }
+</style>
+
+<div class="alert alert--info">
+  <span aria-hidden="true">ℹ</span>
+  <span>Pré-condição: óbito já registrado (RF02). Registre o translado entre origem e destino.</span>
+</div>
+
+<div class="tela-painel">
+  <form class="card" id="form-t05" novalidate>
+    <h2 class="card__title">Dados do transporte / translado</h2>
+    <p class="card__sub">Campos da entidade <b>Transporte</b> (RF04). Campos com <span class="req">*</span> são obrigatórios.</p>
+
+    <div class="field">
+      <label class="label" for="t05-obito">Óbito vinculado (RF02) <span class="req">*</span></label>
+      <div id="t05-obito-box">
+        <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando óbitos…</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="t05-origem">Origem <span class="req">*</span></label>
+      <input class="input" id="t05-origem" name="origem" type="text" placeholder="Hospital, residência ou local de origem" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label class="label" for="t05-destino">Destino <span class="req">*</span></label>
+      <input class="input" id="t05-destino" name="destino" type="text" placeholder="Funerária, cemitério ou outro local" autocomplete="off">
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label class="label" for="t05-dataHora">Data e hora <span class="req">*</span></label>
+        <input class="input" id="t05-dataHora" name="dataHora" type="datetime-local">
+      </div>
+      <div class="field">
+        <label class="label" for="t05-veiculo">Veículo <span class="req">*</span></label>
+        <input class="input" id="t05-veiculo" name="veiculo" type="text" placeholder="Placa / identificação da viatura" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit" id="t05-salvar">Salvar transporte</button>
+      <a class="btn btn--outline" href="?tela=T02">Cancelar</a>
+      <span class="hint" id="t05-status" role="status"></span>
+    </div>
+  </form>
+
+  <div class="card">
+    <h2 class="card__title">Transportes registrados</h2>
+    <div id="t05-tabela">
+      <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando transportes…</span></div>
+    </div>
+  </div>
+</div>
+
+<nav class="screen-foot">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T02"><b>T02</b>&nbsp;Dashboard</a>
+  <a class="chip" href="?tela=T03"><b>T03</b>&nbsp;Óbito</a>
+  <a class="chip" href="?tela=T06"><b>T06</b>&nbsp;Preparação</a>
+</nav>
+
+<!-- boot: <script> via innerHTML não executa; o gatilho abaixo injeta este bloco ao montar -->
+<script type="text/plain" id="boot-t05">
+(function () {
+  'use strict';
+
+  var form = document.getElementById('form-t05');
+  var boxObito = document.getElementById('t05-obito-box');
+  var tabelaBox = document.getElementById('t05-tabela');
+  if (!form || form.getAttribute('data-pronto')) return;
+  form.setAttribute('data-pronto', '1');
+
+  /* ---------- estados loading (curtos) ao montar ---------- */
+  ui.estadoLoading(boxObito, 'Carregando óbitos…');
+  ui.estadoLoading(tabelaBox, 'Carregando transportes…');
+  setTimeout(montarTudo, 300);
+
+  function montarTudo() {
+    montarSelectObitos();
+    montarTabela();
+  }
+
+  function montarSelectObitos() {
+    var obitos = db.list('obitos');
+    var html;
+    if (!obitos.length) {
+      html = '<option value="" disabled selected>Nenhum óbito registrado — cadastre em T03</option>';
+    } else {
+      html = '<option value="">Selecione o óbito</option>';
+      obitos.forEach(function (o) {
+        html += '<option value="' + o.id + '">' + ui.escapeHTML(o.nomeFalecido) + ' · ' + ui.formatarData(o.dataMorte) + '</option>';
+      });
+    }
+    boxObito.innerHTML = '<select class="select" id="t05-obito" name="obitoId">' + html + '</select>';
+  }
+
+  function montarTabela() {
+    var linhas = db.list('transportes').sort(function (a, b) {
+      return String(b.dataHora).localeCompare(String(a.dataHora));
+    });
+    tabelaBox.innerHTML = ui.renderTabela(
+      [
+        {
+          chave: 'obitoId', titulo: 'Óbito',
+          formatar: function (v) {
+            var o = db.get('obitos', v);
+            return ui.escapeHTML(o ? o.nomeFalecido : '—');
+          }
+        },
+        { chave: 'origem', titulo: 'Origem' },
+        { chave: 'destino', titulo: 'Destino' },
+        { chave: 'dataHora', titulo: 'Data/hora', tipo: 'data', comHora: true },
+        { chave: 'veiculo', titulo: 'Veículo' }
+      ],
+      linhas,
+      null,
+      { vazio: 'Nenhum transporte registrado até o momento.' }
+    );
+  }
+
+  /* ---------- limpa erro enquanto o usuário corrige ---------- */
+  function limpar(input) {
+    if (input && input.classList && input.classList.contains('input--error')) ui.limparErro(input);
+  }
+  form.addEventListener('input', function (e) { limpar(e.target); });
+  form.addEventListener('change', function (e) { limpar(e.target); });
+
+  /* ---------- submit → grava no mock ---------- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var r = ui.validarForm(form, {
+      obitoId: { obrigatorio: true, mensagemObrigatorio: 'Selecione o óbito vinculado (RF02).' },
+      origem: {
+        obrigatorio: true, min: 3,
+        mensagemObrigatorio: 'Informe a origem do transporte.',
+        mensagem: 'Informe um local de origem válido.'
+      },
+      destino: {
+        obrigatorio: true, min: 3,
+        mensagemObrigatorio: 'Informe o destino do transporte.',
+        mensagem: 'Informe um destino válido.'
+      },
+      dataHora: { obrigatorio: true, mensagemObrigatorio: 'Informe a data e hora do transporte.' },
+      veiculo: {
+        obrigatorio: true, min: 2,
+        mensagemObrigatorio: 'Informe o veículo.',
+        mensagem: 'Informe a placa ou identificação.'
+      }
+    });
+    if (!r.ok) { ui.toast('Corrija os campos destacados.', 'erro'); return; }
+
+    var registro = db.save('transportes', {
+      obitoId: Number(form.querySelector('[name="obitoId"]').value),
+      origem: form.querySelector('[name="origem"]').value.trim(),
+      destino: form.querySelector('[name="destino"]').value.trim(),
+      dataHora: form.querySelector('[name="dataHora"]').value,
+      veiculo: form.querySelector('[name="veiculo"]').value.trim()
+    });
+
+    ui.toast('Transporte #' + registro.id + ' registrado com sucesso.', 'sucesso');
+    document.getElementById('t05-status').textContent = 'Registro #' + registro.id + ' salvo. Redirecionando…';
+    document.getElementById('t05-salvar').disabled = true;
+    montarTabela();
+
+    /* navegação prevista: T05 → T02 */
+    setTimeout(function () { location.href = '?tela=T02'; }, 1400);
+  });
+})();
+</script>
+<img src="data:," alt="" aria-hidden="true" style="position:absolute;width:0;height:0;border:0" onerror="(function(){var b=document.getElementById('boot-t05');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" onload="(function(){var b=document.getElementById('boot-t05');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()"></svg>

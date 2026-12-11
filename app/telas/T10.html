@@ -1,0 +1,380 @@
+<!-- T10 · Gerenciar Contratos · RF09 -->
+<section class="screen-head">
+  <span class="screen-tag">T10</span>
+  <div>
+    <h1>Gerenciar Contratos</h1>
+    <p class="screen-meta">Módulo Financeiro · Recepcionista · <b>RF09</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Recepcionista</span>
+</section>
+
+<style>
+/* T10 · checkboxes de serviços do plano */
+.t10-checks {
+  display: flex; flex-direction: column; gap: var(--sp-2);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--bg-alt); padding: var(--sp-3);
+}
+.t10-checks label {
+  display: flex; align-items: center; gap: var(--sp-2);
+  font-family: var(--font-body); font-size: 14px; cursor: pointer;
+}
+.t10-checks input { width: 18px; height: 18px; accent-color: var(--c-primary); cursor: pointer; }
+.t10-checks--erro { border-color: var(--danger) !important; }
+
+/* T10 · tabela empilha em card ≤768px (RNF04) */
+@media (max-width: 768px) {
+  #t10-lista .table-wrap { overflow: visible; border: 0; background: transparent; border-radius: 0; }
+  #t10-lista .table { min-width: 0; display: block; }
+  #t10-lista .table thead { display: none; }
+  #t10-lista .table tbody { display: block; }
+  #t10-lista .table tbody tr {
+    display: block; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--r-lg); box-shadow: var(--sh-2);
+    margin: 0 0 var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-2);
+  }
+  #t10-lista .table tbody tr:last-child { margin-bottom: var(--sp-3); }
+  #t10-lista .table tbody td {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--sp-3); padding: 10px 0; text-align: left !important;
+    border-bottom: 1px dashed var(--border);
+  }
+  #t10-lista .table tbody tr td:last-child { border-bottom: 0; }
+  #t10-lista .table tbody td::before {
+    flex: 0 0 auto; font-family: var(--font-title); font-size: 12px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted);
+  }
+  #t10-lista .table tbody td:nth-child(1)::before { content: 'Nº do contrato'; }
+  #t10-lista .table tbody td:nth-child(2)::before { content: 'Cliente'; }
+  #t10-lista .table tbody td:nth-child(3)::before { content: 'Plano'; }
+  #t10-lista .table tbody td:nth-child(4)::before { content: 'Início'; }
+  #t10-lista .table tbody td:nth-child(5)::before { content: 'Status'; }
+  #t10-lista .table tbody td:nth-child(6)::before { content: 'Valor total'; }
+  #t10-lista .table tbody td:nth-child(7)::before { content: 'Ações'; }
+}
+</style>
+
+<div class="toolbar">
+  <input class="input search" type="search" id="t10-busca" autocomplete="off"
+         placeholder="Buscar por nº, cliente ou plano" aria-label="Buscar contratos">
+  <span class="toolbar__spacer"></span>
+  <button type="button" class="btn btn--primary" id="t10-novo">+ Novo contrato</button>
+</div>
+
+<div id="t10-lista" role="region" aria-label="Lista de contratos"></div>
+
+<section class="screen-foot">
+  <a class="chip" href="?tela=T02">Dashboard (T02)</a>
+  <a class="chip" href="?tela=T08">Clientes (T08)</a>
+  <a class="chip" href="?tela=T09">Planos (T09)</a>
+  <a class="chip" href="?tela=T11">Pagamentos (T11)</a>
+</section>
+
+<script type="text/tela" id="t10-code">
+(function () {
+  'use strict';
+
+  var ENT = 'contratos';
+  var lista = document.getElementById('t10-lista');
+  var busca = document.getElementById('t10-busca');
+  var termo = '';
+
+  if (!lista || !busca) return;
+  if (lista.getAttribute('data-init') === '1') return;
+  lista.setAttribute('data-init', '1');
+
+  /* ---------------- helpers ---------------- */
+  function parseValor(v) {
+    var s = String(v == null ? '' : v).replace(/[^\d.,]/g, '');
+    if (!s) return NaN;
+    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    return Number(s);
+  }
+  function valorCampo(el) {
+    var n = parseValor(el.value);
+    if (!isNaN(n)) {
+      el.value = n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+  }
+  function ligarMascaraValor(el) {
+    if (!el) return;
+    el.addEventListener('input', function () { this.value = this.value.replace(/[^\d.,]/g, ''); });
+    el.addEventListener('blur', function () { valorCampo(this); });
+  }
+
+  function nomeDe(entidade, id) {
+    if (id == null || id === '') return '—';
+    var r = db.get(entidade, id);
+    if (!r) return '—';
+    var nome = r.nome || r.numero || ('#' + id);
+    if (r.ativo === false) nome += ' (inativo)';
+    return nome;
+  }
+
+  function listaServicos(planoId) {
+    var plano = planoId ? db.get('planos', planoId) : null;
+    if (!plano || !plano.servicosInclusos) return [];
+    return String(plano.servicosInclusos).split(',').map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 0; });
+  }
+
+  /* ---------------- dados ---------------- */
+  function filtrar() {
+    var todos = db.list(ENT);
+    var t = termo.trim().toLowerCase();
+    if (!t) return todos;
+    return todos.filter(function (c) {
+      return [c.numero, nomeDe('clientes', c.clienteId), nomeDe('planos', c.planoId), c.status]
+        .some(function (v) { return String(v == null ? '' : v).toLowerCase().indexOf(t) > -1; });
+    });
+  }
+
+  var COLUNAS = [
+    { chave: 'numero', titulo: 'Nº do contrato' },
+    { chave: 'clienteId', titulo: 'Cliente',
+      formatar: function (v, l) { return ui.escapeHTML(nomeDe('clientes', l.clienteId)); } },
+    { chave: 'planoId', titulo: 'Plano',
+      formatar: function (v, l) { return ui.escapeHTML(nomeDe('planos', l.planoId)); } },
+    { chave: 'dataInicio', titulo: 'Início', tipo: 'data' },
+    { chave: 'status', titulo: 'Status', tipo: 'badge' },
+    { chave: 'valorTotal', titulo: 'Valor total', tipo: 'valor' }
+  ];
+
+  function acoes(l) {
+    var h = '<button type="button" class="btn btn--sm btn--outline" data-acao="editar" data-id="' +
+      l.id + '">Editar</button>';
+    if (l.status !== 'Cancelado') {
+      h += '<button type="button" class="btn btn--sm btn--danger" data-acao="cancelar" data-id="' +
+        l.id + '">Cancelar</button>';
+    }
+    return h;
+  }
+
+  function render() {
+    lista.innerHTML = ui.renderTabela(COLUNAS, filtrar(), acoes, {
+      vazio: termo
+        ? 'Nenhum contrato encontrado para "' + termo + '".'
+        : 'Nenhum contrato cadastrado. Use "Novo contrato" para começar.'
+    });
+  }
+
+  /* ---------------- formulário (modal) ---------------- */
+  function selectCampo(id, nome, rotulo, opcoes, obrigatorio) {
+    return '<div class="field">' +
+      '<label class="label" for="' + id + '">' + rotulo +
+      (obrigatorio ? ' <span class="req">*</span>' : '') + '</label>' +
+      '<select class="select" id="' + id + '" name="' + nome + '">' + opcoes + '</select>' +
+      '</div>';
+  }
+
+  function opcoesEntidade(entidade, valorSel) {
+    var html = '<option value="">Selecione…</option>';
+    db.list(entidade).forEach(function (item) {
+      var rotulo = item.nome || item.numero || ('#' + item.id);
+      if (item.ativo === false) rotulo += ' (inativo)';
+      html += '<option value="' + item.id + '"' +
+        (String(valorSel) === String(item.id) ? ' selected' : '') + '>' +
+        ui.escapeHTML(rotulo) + '</option>';
+    });
+    return html;
+  }
+
+  function opcoesStatus(valorSel) {
+    return ['Ativo', 'Pendente', 'Concluído', 'Cancelado'].map(function (s) {
+      return '<option value="' + s + '"' + (valorSel === s ? ' selected' : '') + '>' + s + '</option>';
+    }).join('');
+  }
+
+  function montarServicos(form, planoId, selecionados) {
+    var box = form.querySelector('#t10-servicos');
+    if (!box) return;
+    var servicos = listaServicos(planoId);
+    if (!servicos.length) {
+      box.innerHTML = '<span class="hint">Selecione um plano para carregar os serviços inclusos.</span>';
+      return;
+    }
+    box.innerHTML = servicos.map(function (s) {
+      var marcado = selecionados ? selecionados.indexOf(s) > -1 : true;
+      return '<label><input type="checkbox" name="servico" value="' + ui.escapeHTML(s) + '"' +
+        (marcado ? ' checked' : '') + '> ' + ui.escapeHTML(s) + '</label>';
+    }).join('');
+  }
+
+  function abrirForm(id) {
+    var atual = id ? db.get(ENT, id) : null;
+    var form = null;
+
+    var valorInicial = atual && atual.valorTotal != null
+      ? Number(atual.valorTotal).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : '';
+
+    var corpo =
+      '<form id="t10-form" novalidate autocomplete="off">' +
+        '<div class="grid-2">' +
+          '<div class="field">' +
+            '<label class="label" for="t10-num">Nº do contrato <span class="req">*</span></label>' +
+            '<input class="input" type="text" id="t10-num" name="numero" placeholder="CTR-2026-0001" ' +
+            'value="' + ui.escapeHTML(atual && atual.numero ? atual.numero : '') + '">' +
+          '</div>' +
+          '<div class="field">' +
+            '<label class="label" for="t10-data">Data de início <span class="req">*</span></label>' +
+            '<input class="input" type="date" id="t10-data" name="dataInicio" ' +
+            'value="' + ui.escapeHTML(atual && atual.dataInicio ? atual.dataInicio : '') + '">' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-2">' +
+          selectCampo('t10-cliente', 'clienteId', 'Cliente', opcoesEntidade('clientes', atual && atual.clienteId), true) +
+          selectCampo('t10-plano', 'planoId', 'Plano funerário', opcoesEntidade('planos', atual && atual.planoId), true) +
+        '</div>' +
+        '<div class="grid-2">' +
+          '<div class="field">' +
+            '<label class="label" for="t10-valor">Valor total (R$) <span class="req">*</span></label>' +
+            '<input class="input" type="text" inputmode="decimal" id="t10-valor" name="valorTotal" ' +
+            'placeholder="5.394,00" value="' + ui.escapeHTML(valorInicial) + '">' +
+          '</div>' +
+          selectCampo('t10-status', 'status', 'Status', opcoesStatus(atual && atual.status ? atual.status : 'Ativo'), false) +
+        '</div>' +
+        '<div class="field" id="t10-serv-field">' +
+          '<span class="label" id="t10-serv-rotulo">Serviços inclusos <span class="req">*</span></span>' +
+          '<div class="t10-checks" id="t10-servicos" role="group" aria-labelledby="t10-serv-rotulo"></div>' +
+        '</div>' +
+      '</form>';
+
+    function servicosMarcados() {
+      if (!form) return [];
+      return Array.prototype.map.call(
+        form.querySelectorAll('[name="servico"]:checked'),
+        function (el) { return el.value; }
+      );
+    }
+
+    function salvar() {
+      if (!form) return;
+      var r = ui.validarForm(form, {
+        numero: { obrigatorio: true, min: 3, mensagem: 'Informe o número do contrato.' },
+        dataInicio: { obrigatorio: true, mensagem: 'Informe a data de início.' },
+        clienteId: { obrigatorio: true, mensagem: 'Vincule o contrato a um cliente.' },
+        planoId: { obrigatorio: true, mensagem: 'Vincule o contrato a um plano.' }
+      });
+      var ok = r.ok;
+      var inValor = form.querySelector('[name="valorTotal"]');
+      var n = parseValor(inValor.value);
+      if (inValor.value.trim() === '') {
+        if (ok) { ui.marcarErro(inValor, 'Valor total é obrigatório.'); inValor.focus(); }
+        ok = false;
+      } else if (isNaN(n) || n <= 0) {
+        if (ok) { ui.marcarErro(inValor, 'Informe um valor válido (ex.: 5.394,00).'); inValor.focus(); }
+        ok = false;
+      } else {
+        ui.limparErro(inValor);
+      }
+
+      var servicos = servicosMarcados();
+      var boxServ = form.querySelector('#t10-servicos');
+      if (!servicos.length) {
+        ui.marcarErro(boxServ, 'Selecione ao menos um serviço do plano.');
+        if (ok) boxServ.scrollIntoView({ block: 'center' });
+        ok = false;
+      } else {
+        ui.limparErro(boxServ);
+      }
+      if (!ok) {
+        ui.toast('Corrija os campos destacados.', 'erro');
+        return;
+      }
+
+      var dados = {
+        numero: form.querySelector('[name="numero"]').value.trim(),
+        dataInicio: form.querySelector('[name="dataInicio"]').value,
+        clienteId: Number(form.querySelector('[name="clienteId"]').value),
+        planoId: Number(form.querySelector('[name="planoId"]').value),
+        status: form.querySelector('[name="status"]').value,
+        valorTotal: Math.round(n * 100) / 100,
+        servicos: servicos
+      };
+      if (atual) dados.id = atual.id;
+      db.save(ENT, dados);
+
+      ui.fecharModal();
+      ui.toast(atual ? 'Contrato atualizado com sucesso.' : 'Contrato registrado com sucesso.', 'sucesso');
+      render();
+    }
+
+    ui.abrirModal(atual ? 'Editar contrato' : 'Novo contrato', corpo, {
+      acoes: [
+        { rotulo: 'Cancelar', classe: 'btn--outline' },
+        { rotulo: 'Salvar', classe: 'btn--primary', fecha: false, aoClicar: salvar }
+      ],
+      aoAbrir: function (backdrop) {
+        form = backdrop.querySelector('form');
+        if (!form) return;
+        form.addEventListener('submit', function (e) { e.preventDefault(); salvar(); });
+
+        var selPlano = form.querySelector('[name="planoId"]');
+        var selStatus = form.querySelector('[name="status"]');
+        var servicosIniciais = atual && Array.isArray(atual.servicos) ? atual.servicos : null;
+        montarServicos(form, selPlano.value, servicosIniciais);
+
+        selPlano.addEventListener('change', function () {
+          montarServicos(form, this.value, null);
+          ui.limparErro(this);
+        });
+        selStatus.addEventListener('change', function () { ui.limparErro(this); });
+
+        var campoServ = form.querySelector('#t10-servicos');
+        campoServ.addEventListener('change', function () { ui.limparErro(this); });
+
+        ligarMascaraValor(form.querySelector('[name="valorTotal"]'));
+        Array.prototype.forEach.call(form.querySelectorAll('[name]'), function (el) {
+          el.addEventListener('input', function () { ui.limparErro(this); });
+        });
+
+        var primeiro = form.querySelector('[name="numero"]');
+        if (primeiro) primeiro.focus();
+      }
+    });
+  }
+
+  /* ---------------- cancelar contrato (confirmação) ---------------- */
+  function cancelar(id) {
+    var c = db.get(ENT, id);
+    if (!c) return;
+    ui.confirmar({
+      titulo: 'Cancelar contrato',
+      mensagem: 'Deseja cancelar o contrato "' + c.numero + '"? O registro será mantido com status ' +
+        'Cancelado (nada é excluído do banco).',
+      rotuloOk: 'Cancelar contrato',
+      aoConfirmar: function () {
+        c.status = 'Cancelado';
+        db.save(ENT, c);
+        ui.toast('Contrato cancelado com sucesso.', 'aviso');
+        render();
+      }
+    });
+  }
+
+  /* ---------------- eventos ---------------- */
+  function aoClicar(e) {
+    var btn = e.target.closest ? e.target.closest('[data-acao]') : null;
+    if (!btn || !lista.contains(btn)) return;
+    var id = Number(btn.getAttribute('data-id'));
+    var acao = btn.getAttribute('data-acao');
+    if (acao === 'editar') abrirForm(id);
+    else if (acao === 'cancelar') cancelar(id);
+  }
+
+  function init() {
+    ui.estadoLoading(lista, 'Carregando contratos…');
+    busca.addEventListener('input', function () { termo = this.value; render(); });
+    document.getElementById('t10-novo').addEventListener('click', function () { abrirForm(null); });
+    lista.addEventListener('click', aoClicar);
+    setTimeout(render, 150);
+  }
+
+  init();
+})();
+</script>
+<img class="tela-boot" alt="" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0"
+     src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+     onload="(function(){var s=document.getElementById('t10-code');if(!s||s.getAttribute('data-boot'))return;s.setAttribute('data-boot','1');new Function(s.textContent)();})()">

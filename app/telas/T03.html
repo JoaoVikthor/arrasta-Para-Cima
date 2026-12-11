@@ -1,0 +1,199 @@
+<!-- T03 · Registrar Óbito (RF02) -->
+<section class="screen-head">
+  <span class="screen-tag">T03</span>
+  <div>
+    <h1>Registrar Óbito</h1>
+    <p class="screen-meta">Módulo Atendimento · Recepcionista · <b>RF02</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Recepcionista</span>
+</section>
+
+<style>
+  .tela-painel { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--sp-5); align-items: start; }
+  .screen-foot__label { font-family: var(--font-title); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+  @media (max-width: 768px) { .tela-painel, .tela-painel .grid-2 { grid-template-columns: minmax(0,1fr); } }
+</style>
+
+<div class="tela-painel">
+  <form class="card" id="form-t03" novalidate>
+    <h2 class="card__title">Dados do óbito</h2>
+    <p class="card__sub">Campos da entidade <b>Obito</b> (RF02). Campos com <span class="req">*</span> são obrigatórios.</p>
+
+    <div class="grid-2">
+      <div class="field">
+        <label class="label" for="t03-nome">Nome do falecido <span class="req">*</span></label>
+        <input class="input" id="t03-nome" name="nomeFalecido" type="text" placeholder="Nome completo" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="label" for="t03-cpf">CPF do falecido <span class="req">*</span></label>
+        <input class="input" id="t03-cpf" name="cpfFalecido" type="text" inputmode="numeric" maxlength="14"
+               placeholder="000.000.000-00" autocomplete="off" oninput="this.value=ui.mascaraCPF(this.value)">
+      </div>
+      <div class="field">
+        <label class="label" for="t03-data">Data da morte <span class="req">*</span></label>
+        <input class="input" id="t03-data" name="dataMorte" type="date">
+      </div>
+      <div class="field">
+        <label class="label" for="t03-idade">Idade <span class="req">*</span></label>
+        <input class="input" id="t03-idade" name="idade" type="number" min="0" max="130" placeholder="Ex.: 74">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="t03-crm">CRM do médico legista <span class="req">*</span></label>
+      <input class="input" id="t03-crm" name="crmMedicoLegista" type="text" placeholder="CRM/UF 000000" autocomplete="off">
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit">Salvar óbito</button>
+      <button class="btn btn--outline" type="reset">Limpar</button>
+      <span class="hint" id="t03-status" role="status"></span>
+    </div>
+  </form>
+
+  <div>
+    <div class="card">
+      <h2 class="card__title">Próximos passos</h2>
+      <p class="card__sub">Após salvar, o fluxo segue para os registros ligados ao óbito.</p>
+      <div class="form-actions" style="flex-direction:column;align-items:stretch">
+        <a class="btn btn--outline" href="?tela=T04">Registrar velório → T04</a>
+        <a class="btn btn--outline" href="?tela=T07">Sepultamento / Cremação → T07</a>
+        <a class="btn btn--outline" href="?tela=T05">Transporte → T05</a>
+        <a class="btn btn--outline" href="?tela=T06">Preparação → T06</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card__title">Últimos óbitos</h2>
+      <div id="t03-tabela">
+        <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando óbitos…</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="screen-foot">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T02"><b>T02</b>&nbsp;Dashboard</a>
+  <a class="chip" href="?tela=T04"><b>T04</b>&nbsp;Velório</a>
+  <a class="chip" href="?tela=T05"><b>T05</b>&nbsp;Transporte</a>
+  <a class="chip" href="?tela=T06"><b>T06</b>&nbsp;Preparação</a>
+  <a class="chip" href="?tela=T07"><b>T07</b>&nbsp;Sepultamento</a>
+</nav>
+
+<!-- boot: <script> via innerHTML não executa; o gatilho abaixo injeta este bloco ao montar -->
+<script type="text/plain" id="boot-t03">
+(function () {
+  'use strict';
+
+  var form = document.getElementById('form-t03');
+  var tabelaBox = document.getElementById('t03-tabela');
+  if (!form || form.getAttribute('data-pronto')) return;
+  form.setAttribute('data-pronto', '1');
+
+  /* ---------- estado loading (curto) ao montar ---------- */
+  ui.estadoLoading(tabelaBox, 'Carregando óbitos…');
+  setTimeout(montarTabela, 300);
+
+  function montarTabela() {
+    var linhas = db.list('obitos').sort(function (a, b) {
+      return String(b.dataMorte).localeCompare(String(a.dataMorte));
+    }).slice(0, 6);
+
+    tabelaBox.innerHTML = ui.renderTabela(
+      [
+        { chave: 'nomeFalecido', titulo: 'Falecido' },
+        { chave: 'dataMorte', titulo: 'Óbito', tipo: 'data' },
+        { chave: 'idade', titulo: 'Idade' },
+        { chave: 'crmMedicoLegista', titulo: 'Legista' }
+      ],
+      linhas,
+      [
+        { rotulo: 'Velório', classe: 'btn--outline', tela: 'T04' },
+        { rotulo: 'Sepultar', classe: 'btn--outline', tela: 'T07' }
+      ],
+      { vazio: 'Nenhum óbito registrado. Use o formulário para começar.' }
+    );
+  }
+
+  /* ---------- limpa erro enquanto o usuário corrige ---------- */
+  function limpar(input) {
+    if (input && input.classList && input.classList.contains('input--error')) ui.limparErro(input);
+  }
+  form.addEventListener('input', function (e) { limpar(e.target); });
+  form.addEventListener('change', function (e) { limpar(e.target); });
+  form.addEventListener('reset', function () {
+    Array.prototype.forEach.call(form.querySelectorAll('.input'), function (i) {
+      ui.limparErro(i);
+      i.classList.remove('input--success');
+    });
+  });
+
+  /* ---------- submit → grava no mock ---------- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var r = ui.validarForm(form, {
+      nomeFalecido: {
+        obrigatorio: true, min: 3,
+        mensagemObrigatorio: 'Informe o nome completo do falecido.',
+        mensagem: 'Informe ao menos 3 caracteres.'
+      },
+      cpfFalecido: {
+        obrigatorio: true, tipo: 'cpf',
+        mensagemObrigatorio: 'Informe o CPF do falecido.',
+        mensagem: 'CPF inválido. Confira os dígitos.'
+      },
+      dataMorte: { obrigatorio: true, mensagemObrigatorio: 'Informe a data da morte.' },
+      idade: {
+        obrigatorio: true, tipo: 'numero',
+        mensagemObrigatorio: 'Informe a idade.',
+        mensagem: 'Informe um número válido.'
+      },
+      crmMedicoLegista: {
+        obrigatorio: true, min: 4,
+        mensagemObrigatorio: 'Informe o CRM do médico legista.',
+        mensagem: 'Informe o CRM completo.'
+      }
+    });
+    if (!r.ok) { ui.toast('Corrija os campos destacados.', 'erro'); return; }
+
+    var idadeInput = form.querySelector('[name="idade"]');
+    var idade = Number(idadeInput.value);
+    if (idade < 0 || idade > 130) {
+      ui.marcarErro(idadeInput, 'Idade deve estar entre 0 e 130.');
+      idadeInput.focus();
+      ui.toast('Corrija os campos destacados.', 'erro');
+      return;
+    }
+
+    var registro = db.save('obitos', {
+      nomeFalecido: form.querySelector('[name="nomeFalecido"]').value.trim(),
+      cpfFalecido: form.querySelector('[name="cpfFalecido"]').value.trim(),
+      dataMorte: form.querySelector('[name="dataMorte"]').value,
+      idade: idade,
+      crmMedicoLegista: form.querySelector('[name="crmMedicoLegista"]').value.trim(),
+      clienteId: null
+    });
+
+    ui.toast('Óbito #' + registro.id + ' registrado com sucesso.', 'sucesso');
+    document.getElementById('t03-status').textContent = 'Registro #' + registro.id + ' salvo.';
+    form.reset();
+    montarTabela();
+
+    /* navegação prevista: T03 → T04 / T07 */
+    ui.abrirModal('Óbito registrado — próximos passos',
+      '<p class="mt-0"><b>' + ui.escapeHTML(registro.nomeFalecido) + '</b> foi registrado (RF02).</p>' +
+      '<p>Escolha o próximo registro do fluxo:</p>',
+      {
+        acoes: [
+          { rotulo: 'Velório · T04', classe: 'btn--primary', aoClicar: function () { location.href = '?tela=T04'; } },
+          { rotulo: 'Sepultamento · T07', classe: 'btn--secondary', aoClicar: function () { location.href = '?tela=T07'; } },
+          { rotulo: 'Dashboard · T02', classe: 'btn--outline', aoClicar: function () { location.href = '?tela=T02'; } }
+        ]
+      });
+  });
+})();
+</script>
+<img src="data:," alt="" aria-hidden="true" style="position:absolute;width:0;height:0;border:0" onerror="(function(){var b=document.getElementById('boot-t03');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" onload="(function(){var b=document.getElementById('boot-t03');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()"></svg>

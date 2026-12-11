@@ -1,0 +1,140 @@
+<!-- T12 · Menu Gerenciamento do Cemitério · RF01 -->
+<section class="screen-head">
+  <span class="screen-tag">T12</span>
+  <div>
+    <h1>Menu Gerenciamento do Cemitério</h1>
+    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF01</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Coveiro</span>
+</section>
+
+<div class="stats" id="t12-stats">
+  <div class="loading" style="grid-column:1/-1">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Carregando resumo do cemitério…</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card__title">Operações do cemitério</h2>
+  <p class="card__sub">Atalhos do módulo Cemitério — <b>RF11</b> a <b>RF15</b>.</p>
+  <div class="shortcut-grid">
+
+    <a class="shortcut" href="?tela=T13">
+      <span class="shortcut__icon" aria-hidden="true">🕳️</span>
+      <h3 class="shortcut__title">Consultar Covas Disponíveis</h3>
+      <p class="shortcut__desc">Filtros por quadra e lote, tabela de covas livres e reserva com confirmação (RF11).</p>
+    </a>
+
+    <a class="shortcut" href="?tela=T14">
+      <span class="shortcut__icon" aria-hidden="true">🏛️</span>
+      <h3 class="shortcut__title">Registrar Entrada de Túmulo</h3>
+      <p class="shortcut__desc">Código de localização, data de entrada, status e vínculo óbito + cova (RF12).</p>
+    </a>
+
+    <a class="shortcut" href="?tela=T15">
+      <span class="shortcut__icon" aria-hidden="true">🔎</span>
+      <h3 class="shortcut__title">Pesquisar Túmulos</h3>
+      <p class="shortcut__desc">Busca por nome do falecido ou código de localização, com detalhes (RF13).</p>
+    </a>
+
+    <div class="shortcut">
+      <span class="shortcut__icon" aria-hidden="true">🔧</span>
+      <h3 class="shortcut__title">Manutenção e Exumação</h3>
+      <p class="shortcut__desc">Registrar manutenção do túmulo (RF14) ou agendar exumação com verificação de elegibilidade (RF15).</p>
+      <div class="form-actions">
+        <a class="btn btn--sm btn--primary" href="?tela=T16">T16 · Manutenção</a>
+        <a class="btn btn--sm btn--secondary" href="?tela=T17">T17 · Exumação</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card__title">Sessão</h2>
+  <dl class="kv" id="t12-sessao">
+    <dt>Usuário</dt><dd>—</dd>
+    <dt>Perfil</dt><dd>Coveiro</dd>
+  </dl>
+  <div class="form-actions">
+    <button type="button" class="btn btn--danger" id="t12-sair">Encerrar sessão</button>
+  </div>
+</div>
+
+<nav class="screen-foot" aria-label="Navegação">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T13"><b>T13</b> Covas disponíveis</a>
+  <a class="chip" href="?tela=T14"><b>T14</b> Entrada de túmulo</a>
+  <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar túmulos</a>
+  <a class="chip" href="?tela=T16"><b>T16</b> Manutenção</a>
+  <a class="chip" href="?tela=T17"><b>T17</b> Exumação</a>
+</nav>
+
+<style>
+  .screen-foot__label{font-family:var(--font-title);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+  .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:14px;margin:0}
+  .kv dt{color:var(--text-muted)}
+  .kv dd{margin:0;font-family:var(--font-title);font-weight:600;font-size:14px;color:var(--c-primary-dark)}
+  .shortcut .form-actions{margin-top:14px}
+  @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<script type="text/x-tela" id="apc-codigo-t12">
+(function () {
+  'use strict';
+
+  var statsEl = document.getElementById('t12-stats');
+  var sessaoEl = document.getElementById('t12-sessao');
+  if (!statsEl || !sessaoEl) return;
+
+  function chaveMes() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  function resumo() {
+    var covas = db.list('covas');
+    var mes = chaveMes();
+    return [
+      { k: 'Covas livres', v: covas.filter(function (c) { return c.disponivel === true; }).length, d: 'disponivel = true · RF11' },
+      { k: 'Túmulos registrados', v: db.list('tumulos').length, d: 'entrada/localização · RF12' },
+      { k: 'Manutenções no mês', v: db.list('manutencoes').filter(function (m) { return String(m.data || '').indexOf(mes) === 0; }).length, d: 'mês corrente · RF14' },
+      { k: 'Exumações agendadas', v: db.list('exumacoes').filter(function (e) { return e.status === 'Agendada'; }).length, d: 'status Agendada · RF15' }
+    ];
+  }
+
+  function pintarStats() {
+    statsEl.innerHTML = resumo().map(function (s) {
+      return '<div class="stat">' +
+        '<p class="stat__k">' + ui.escapeHTML(s.k) + '</p>' +
+        '<p class="stat__v">' + s.v + '</p>' +
+        '<p class="hint">' + ui.escapeHTML(s.d) + '</p>' +
+        '</div>';
+    }).join('');
+  }
+
+  function pintarSessao() {
+    var sessao = auth.getSession();
+    if (!sessao) return;
+    var usuario = db.get('usuarios', sessao.id) || {};
+    sessaoEl.innerHTML =
+      '<dt>Usuário</dt><dd>' + ui.escapeHTML(sessao.nome) + '</dd>' +
+      '<dt>Login</dt><dd>' + ui.escapeHTML(sessao.login) + '</dd>' +
+      '<dt>Perfil</dt><dd>Coveiro</dd>' +
+      '<dt>Setor</dt><dd>' + ui.escapeHTML(usuario.setorResponsavel || 'Não informado') + '</dd>';
+  }
+
+  function sair() {
+    auth.logout();
+    window.location.href = 'index.html?tela=T01';
+  }
+
+  pintarStats();
+  pintarSessao();
+
+  var btnSair = document.getElementById('t12-sair');
+  if (btnSair) btnSair.addEventListener('click', sair);
+})();
+</script>
+<details open hidden ontoggle="(function(){var c=document.getElementById('apc-codigo-t12');if(window.__apcT12===c)return;window.__apcT12=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>

@@ -1,0 +1,177 @@
+<!-- T16 · Registrar Manutenção · RF14 -->
+<section class="screen-head">
+  <span class="screen-tag">T16</span>
+  <div>
+    <h1>Registrar Manutenção</h1>
+    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF14</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Coveiro</span>
+</section>
+
+<div class="alert alert--info">
+  O local da manutenção é um <b>túmulo registrado (RF13)</b>. Vindo de T15, o túmulo já vem pré-selecionado.
+</div>
+
+<form class="card" id="t16-form" novalidate>
+  <h2 class="card__title">Manutenção de túmulo / dependência</h2>
+  <p class="card__sub">Campos da entidade <b>Manutencao</b> (RF14).</p>
+
+  <div class="field">
+    <label class="label" for="t16-local">Local — túmulo (RF13) <span class="req">*</span></label>
+    <select class="select" id="t16-local" name="local" required>
+      <option value="">Selecione o túmulo</option>
+    </select>
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label class="label" for="t16-data">Data <span class="req">*</span></label>
+      <input class="input" type="date" id="t16-data" name="data" required>
+    </div>
+    <div class="field">
+      <label class="label" for="t16-tipo">Tipo <span class="req">*</span></label>
+      <select class="select" id="t16-tipo" name="tipo" required>
+        <option value="">Selecione o tipo</option>
+        <option value="Limpeza geral">Limpeza geral</option>
+        <option value="Pintura">Pintura</option>
+        <option value="Reparo de jazigo">Reparo de jazigo</option>
+        <option value="Reparo de placa">Reparo de placa</option>
+        <option value="Reparo estrutural">Reparo estrutural</option>
+        <option value="Conservação">Conservação</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="label" for="t16-descricao">Descrição <span class="req">*</span></label>
+    <textarea class="textarea" id="t16-descricao" name="descricao" placeholder="O que foi feito, materiais, responsável técnico..." required></textarea>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">Salvar manutenção</button>
+    <button class="btn btn--outline" type="reset" id="t16-reset">Cancelar</button>
+  </div>
+</form>
+
+<div class="card">
+  <h2 class="card__title">Manutenções registradas</h2>
+  <div id="t16-tabela">
+    <div class="loading">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Carregando histórico…</span>
+    </div>
+  </div>
+</div>
+
+<nav class="screen-foot" aria-label="Navegação">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar túmulos</a>
+  <a class="chip" href="?tela=T17"><b>T17</b> Exumação</a>
+  <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
+</nav>
+
+<style>
+  .screen-foot__label{font-family:var(--font-title);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+  @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<script type="text/x-tela" id="apc-codigo-t16">
+(function () {
+  'use strict';
+
+  var form = document.getElementById('t16-form');
+  var alvo = document.getElementById('t16-tabela');
+  if (!form || !alvo) return;
+
+  var selLocal = form.querySelector('[name="local"]');
+
+  var COLUNAS = [
+    { chave: 'data', titulo: 'Data', tipo: 'data' },
+    { chave: 'local', titulo: 'Local', formatar: function (v, linha) { return ui.escapeHTML(descreverLocal(v, linha.tumuloId)); } },
+    { chave: 'tipo', titulo: 'Tipo' },
+    { chave: 'status', titulo: 'Status', formatar: function () { return ui.badge('Concluído'); } },
+    { chave: 'descricao', titulo: 'Descrição', formatar: function (v) {
+        var t = String(v == null ? '' : v);
+        return ui.escapeHTML(t.length > 60 ? t.slice(0, 57) + '…' : t);
+      } }
+  ];
+
+  function descreverLocal(valor, tumuloId) {
+    if (tumuloId != null) {
+      var t = db.get('tumulos', tumuloId);
+      if (t) return t.codigoLocalizacao;
+    }
+    return valor || '—';
+  }
+
+  function montarTumulos() {
+    var atual = selLocal.value;
+    var tumulos = db.list('tumulos');
+    selLocal.innerHTML = '<option value="">Selecione o túmulo</option>' +
+      tumulos.map(function (t) {
+        var rotulo = t.codigoLocalizacao + ' · ' + (t.status || 'sem status');
+        return '<option value="' + t.id + '">' + ui.escapeHTML(rotulo) + '</option>';
+      }).join('');
+    if (atual && Array.prototype.some.call(selLocal.options, function (o) { return o.value === atual; })) {
+      selLocal.value = atual;
+    }
+    if (!tumulos.length) {
+      selLocal.innerHTML = '<option value="">Nenhum túmulo — registre em T14</option>';
+      selLocal.disabled = true;
+    } else {
+      selLocal.disabled = false;
+    }
+  }
+
+  function renderTabela() {
+    if (!alvo.isConnected) return;
+    var linhas = db.list('manutencoes').sort(function (a, b) { return b.id - a.id; });
+    alvo.innerHTML = ui.renderTabela(COLUNAS, linhas, null, {
+      vazio: 'Nenhuma manutenção registrada.'
+    });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var regras = {
+      local: { obrigatorio: true, mensagemObrigatorio: 'Selecione o túmulo (local) da manutenção.' },
+      data: { obrigatorio: true, mensagemObrigatorio: 'Informe a data da manutenção.' },
+      tipo: { obrigatorio: true, mensagemObrigatorio: 'Selecione o tipo de manutenção.' },
+      descricao: { obrigatorio: true, min: 5, mensagemObrigatorio: 'Descreva a manutenção.', mensagem: 'Descreva com ao menos 5 caracteres.' }
+    };
+    var r = ui.validarForm(form, regras);
+    if (!r.ok) {
+      ui.toast('Corrija os campos destacados.', 'erro');
+      return;
+    }
+
+    var tumuloId = Number(selLocal.value);
+    var tumulo = db.get('tumulos', tumuloId);
+    var registro = {
+      data: form.data.value,
+      tipo: form.tipo.value,
+      descricao: form.descricao.value.trim(),
+      local: tumulo ? tumulo.codigoLocalizacao : '—',
+      tumuloId: tumuloId
+    };
+
+    db.save('manutencoes', registro);
+
+    ui.toast('Manutenção "' + registro.tipo + '" registrada em ' + registro.local + '.', 'sucesso');
+    form.reset();
+    montarTumulos();
+    renderTabela();
+  });
+
+  document.getElementById('t16-reset').addEventListener('click', function () {
+    setTimeout(function () { ui.toast('Formulário limpo.', 'info'); }, 0);
+  });
+
+  var param = new URLSearchParams(window.location.search).get('tumulo');
+  montarTumulos();
+  if (param && db.get('tumulos', param)) selLocal.value = String(param);
+  setTimeout(renderTabela, 120);
+})();
+</script>
+<details open hidden ontoggle="(function(){var c=document.getElementById('apc-codigo-t16');if(window.__apcT16===c)return;window.__apcT16=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>

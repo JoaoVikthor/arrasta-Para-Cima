@@ -1,0 +1,256 @@
+<!-- T07 · Registrar Sepultamento/Cremação (RF06) -->
+<section class="screen-head">
+  <span class="screen-tag">T07</span>
+  <div>
+    <h1>Registrar Sepultamento / Cremação</h1>
+    <p class="screen-meta">Módulo Atendimento · Recepcionista · <b>RF06</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Recepcionista</span>
+</section>
+
+<style>
+  .tela-painel { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--sp-5); align-items: start; }
+  .screen-foot__label { font-family: var(--font-title); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+  @media (max-width: 768px) { .tela-painel, .tela-painel .grid-2 { grid-template-columns: minmax(0,1fr); } }
+</style>
+
+<div class="alert alert--warn">
+  <span aria-hidden="true">⚠</span>
+  <span>Pré-condição: óbito registrado (RF02). Para sepultamento é necessária uma cova disponível (RF11) — a cova é gerenciada pelo Coveiro em <b>T13</b>.</span>
+</div>
+
+<div class="tela-painel">
+  <form class="card" id="form-t07" novalidate>
+    <h2 class="card__title">Procedimento final</h2>
+    <p class="card__sub">Campos da entidade <b>ProcedimentoFinal</b> (RF06). Campos com <span class="req">*</span> são obrigatórios.</p>
+
+    <div class="field">
+      <label class="label" for="t07-obito">Óbito vinculado (RF02) <span class="req">*</span></label>
+      <div id="t07-obito-box">
+        <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando óbitos…</span></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label class="label" for="t07-tipo">Tipo <span class="req">*</span></label>
+        <select class="select" id="t07-tipo" name="tipo">
+          <option value="">Selecione o tipo</option>
+          <option>Sepultamento</option>
+          <option>Cremação</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="t07-status">Status <span class="req">*</span></label>
+        <select class="select" id="t07-status" name="status">
+          <option value="">Selecione o status</option>
+          <option>Agendado</option>
+          <option>Confirmado</option>
+          <option>Concluído</option>
+          <option>Cancelado</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="t07-dataHora">Data e hora <span class="req">*</span></label>
+        <input class="input" id="t07-dataHora" name="dataHora" type="datetime-local">
+      </div>
+      <div class="field">
+        <label class="label" for="t07-cova">Cova vinculada (RF11) <span class="req">*</span></label>
+        <div id="t07-cova-box">
+          <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando covas…</span></div>
+        </div>
+        <p class="hint" id="t07-cova-hint">Apenas covas disponíveis (RF11) são listadas.</p>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit" id="t07-salvar">Salvar</button>
+      <a class="btn btn--secondary" href="?tela=T13" title="Área do Coveiro — requer sessão de Coveiro">Solicitar cova → T13</a>
+      <a class="btn btn--outline" href="?tela=T02">Cancelar</a>
+      <span class="hint" id="t07-status-msg" role="status"></span>
+    </div>
+  </form>
+
+  <div class="card">
+    <h2 class="card__title">Procedimentos finais</h2>
+    <div id="t07-tabela">
+      <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando procedimentos…</span></div>
+    </div>
+  </div>
+</div>
+
+<nav class="screen-foot">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T02"><b>T02</b>&nbsp;Dashboard</a>
+  <a class="chip" href="?tela=T03"><b>T03</b>&nbsp;Óbito</a>
+  <a class="chip" href="?tela=T13"><b>T13</b>&nbsp;Covas disponíveis</a>
+</nav>
+
+<!-- boot: <script> via innerHTML não executa; o gatilho abaixo injeta este bloco ao montar -->
+<script type="text/plain" id="boot-t07">
+(function () {
+  'use strict';
+
+  var form = document.getElementById('form-t07');
+  var boxObito = document.getElementById('t07-obito-box');
+  var boxCova = document.getElementById('t07-cova-box');
+  var tabelaBox = document.getElementById('t07-tabela');
+  if (!form || form.getAttribute('data-pronto')) return;
+  form.setAttribute('data-pronto', '1');
+
+  /* ---------- estados loading (curtos) ao montar ---------- */
+  ui.estadoLoading(boxObito, 'Carregando óbitos…');
+  ui.estadoLoading(boxCova, 'Carregando covas…');
+  ui.estadoLoading(tabelaBox, 'Carregando procedimentos…');
+  setTimeout(montarTudo, 300);
+
+  function montarTudo() {
+    montarSelectObitos();
+    montarSelectCovas();
+    montarTabela();
+    aplicarRegraCova();
+  }
+
+  function montarSelectObitos() {
+    var obitos = db.list('obitos');
+    var html;
+    if (!obitos.length) {
+      html = '<option value="" disabled selected>Nenhum óbito registrado — cadastre em T03</option>';
+    } else {
+      html = '<option value="">Selecione o óbito</option>';
+      obitos.forEach(function (o) {
+        html += '<option value="' + o.id + '">' + ui.escapeHTML(o.nomeFalecido) + ' · ' + ui.formatarData(o.dataMorte) + '</option>';
+      });
+    }
+    boxObito.innerHTML = '<select class="select" id="t07-obito" name="obitoId">' + html + '</select>';
+  }
+
+  function montarSelectCovas() {
+    var covas = db.list('covas').filter(function (c) { return c.disponivel === true; });
+    var html;
+    if (!covas.length) {
+      html = '<option value="" disabled selected>Nenhuma cova disponível — solicite em T13</option>';
+    } else {
+      html = '<option value="">Selecione a cova</option>';
+      covas.forEach(function (c) {
+        html += '<option value="' + c.id + '">Quadra ' + ui.escapeHTML(c.quadra) + ' · Lote ' + ui.escapeHTML(c.lote) +
+          ' · Nº ' + c.numero + '</option>';
+      });
+    }
+    boxCova.innerHTML = '<select class="select" id="t07-cova" name="covaId">' + html + '</select>';
+  }
+
+  function montarTabela() {
+    var linhas = db.list('procedimentos').sort(function (a, b) {
+      return String(b.dataHora).localeCompare(String(a.dataHora));
+    });
+    tabelaBox.innerHTML = ui.renderTabela(
+      [
+        {
+          chave: 'obitoId', titulo: 'Óbito',
+          formatar: function (v) {
+            var o = db.get('obitos', v);
+            return ui.escapeHTML(o ? o.nomeFalecido : '—');
+          }
+        },
+        { chave: 'tipo', titulo: 'Tipo' },
+        { chave: 'dataHora', titulo: 'Data/hora', tipo: 'data', comHora: true },
+        {
+          chave: 'covaId', titulo: 'Cova',
+          formatar: function (v) {
+            if (!v) return '—';
+            var c = db.get('covas', v);
+            return c ? ui.escapeHTML('Q' + c.quadra + ' · L' + c.lote + ' · N' + c.numero) : '—';
+          }
+        },
+        { chave: 'status', titulo: 'Status', tipo: 'badge' }
+      ],
+      linhas,
+      null,
+      { vazio: 'Nenhum procedimento final registrado até o momento.' }
+    );
+  }
+
+  /* ---------- regra: cremação não usa cova ---------- */
+  var hintCova = document.getElementById('t07-cova-hint');
+  var selTipo = document.getElementById('t07-tipo');
+
+  function aplicarRegraCova() {
+    var selCova = document.getElementById('t07-cova');
+    if (!selCova) return;
+    var cremacao = selTipo.value === 'Cremação';
+    selCova.disabled = cremacao;
+    if (cremacao) {
+      selCova.value = '';
+      ui.limparErro(selCova);
+      hintCova.textContent = 'Cremação não utiliza cova — campo desativado.';
+    } else {
+      hintCova.textContent = 'Apenas covas disponíveis (RF11) são listadas; para reservar outra, use T13.';
+    }
+  }
+  selTipo.addEventListener('change', aplicarRegraCova);
+
+  /* ---------- limpa erro enquanto o usuário corrige ---------- */
+  function limpar(input) {
+    if (input && input.classList && input.classList.contains('input--error')) ui.limparErro(input);
+  }
+  form.addEventListener('input', function (e) { limpar(e.target); });
+  form.addEventListener('change', function (e) { limpar(e.target); });
+
+  /* ---------- submit → grava no mock ---------- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var r = ui.validarForm(form, {
+      obitoId: { obrigatorio: true, mensagemObrigatorio: 'Selecione o óbito vinculado (RF02).' },
+      tipo: { obrigatorio: true, mensagemObrigatorio: 'Selecione sepultamento ou cremação.' },
+      status: { obrigatorio: true, mensagemObrigatorio: 'Selecione o status do procedimento.' },
+      dataHora: { obrigatorio: true, mensagemObrigatorio: 'Informe a data e hora do procedimento.' }
+    });
+    if (!r.ok) { ui.toast('Corrija os campos destacados.', 'erro'); return; }
+
+    var selCova = document.getElementById('t07-cova');
+    var sepultamento = selTipo.value === 'Sepultamento';
+    if (sepultamento && !ui.validarCampo(selCova, {
+      obrigatorio: true,
+      mensagemObrigatorio: 'Selecione uma cova disponível (RF11).'
+    })) {
+      ui.toast('Corrija os campos destacados.', 'erro');
+      selCova.focus();
+      return;
+    }
+
+    var obitoId = Number(form.querySelector('[name="obitoId"]').value);
+    var obito = db.get('obitos', obitoId);
+
+    var registro = db.save('procedimentos', {
+      obitoId: obitoId,
+      tipo: selTipo.value,
+      status: form.querySelector('[name="status"]').value,
+      dataHora: form.querySelector('[name="dataHora"]').value,
+      covaId: sepultamento ? Number(selCova.value) : null
+    });
+
+    ui.toast(registro.tipo + ' #' + registro.id + ' registrado com sucesso.', 'sucesso');
+    document.getElementById('t07-status-msg').textContent = 'Registro #' + registro.id + ' salvo.';
+    form.reset();
+    aplicarRegraCova();
+    montarTabela();
+
+    /* navegação prevista: T07 → T02 · T13 (solicita cova) · T03 */
+    ui.abrirModal('Procedimento registrado — próximos passos',
+      '<p class="mt-0"><b>' + ui.escapeHTML(registro.tipo) + '</b> de <b>' +
+      ui.escapeHTML(obito ? obito.nomeFalecido : '—') + '</b> registrado (RF06).</p>' +
+      '<p>Se a cova ainda não estiver reservada, solicite em <b>T13</b> (área do Coveiro).</p>',
+      {
+        acoes: [
+          { rotulo: 'Dashboard · T02', classe: 'btn--primary', aoClicar: function () { location.href = '?tela=T02'; } },
+          { rotulo: 'Solicitar cova · T13', classe: 'btn--secondary', aoClicar: function () { location.href = '?tela=T13'; } },
+          { rotulo: 'Novo óbito · T03', classe: 'btn--outline', aoClicar: function () { location.href = '?tela=T03'; } }
+        ]
+      });
+  });
+})();
+</script>
+<img src="data:," alt="" aria-hidden="true" style="position:absolute;width:0;height:0;border:0" onerror="(function(){var b=document.getElementById('boot-t07');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" onload="(function(){var b=document.getElementById('boot-t07');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()"></svg>

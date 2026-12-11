@@ -1,0 +1,353 @@
+<!-- T11 · Controlar Pagamentos · RF10 -->
+<section class="screen-head">
+  <span class="screen-tag">T11</span>
+  <div>
+    <h1>Controlar Pagamentos</h1>
+    <p class="screen-meta">Módulo Financeiro · Recepcionista · <b>RF10</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Recepcionista</span>
+</section>
+
+<style>
+/* T11 · resumo de situação */
+#t11-resumo { margin-bottom: var(--sp-5); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+#t11-resumo .stat__v--valor { font-size: 20px; }
+
+/* T11 · tabela empilha em card ≤768px (RNF04) */
+@media (max-width: 768px) {
+  #t11-lista .table-wrap { overflow: visible; border: 0; background: transparent; border-radius: 0; }
+  #t11-lista .table { min-width: 0; display: block; }
+  #t11-lista .table thead { display: none; }
+  #t11-lista .table tbody { display: block; }
+  #t11-lista .table tbody tr {
+    display: block; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--r-lg); box-shadow: var(--sh-2);
+    margin: 0 0 var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-2);
+  }
+  #t11-lista .table tbody tr:last-child { margin-bottom: var(--sp-3); }
+  #t11-lista .table tbody td {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--sp-3); padding: 10px 0; text-align: left !important;
+    border-bottom: 1px dashed var(--border);
+  }
+  #t11-lista .table tbody tr td:last-child { border-bottom: 0; }
+  #t11-lista .table tbody td::before {
+    flex: 0 0 auto; font-family: var(--font-title); font-size: 12px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted);
+  }
+  #t11-lista .table tbody td:nth-child(1)::before { content: 'Data'; }
+  #t11-lista .table tbody td:nth-child(2)::before { content: 'Valor'; }
+  #t11-lista .table tbody td:nth-child(3)::before { content: 'Forma'; }
+  #t11-lista .table tbody td:nth-child(4)::before { content: 'Status'; }
+  #t11-lista .table tbody td:nth-child(5)::before { content: 'Contrato'; }
+  #t11-lista .table tbody td:nth-child(6)::before { content: 'Ações'; }
+}
+</style>
+
+<div class="toolbar">
+  <select class="select search" id="t11-filtro" aria-label="Filtrar pagamentos por status">
+    <option value="">Todos os status</option>
+    <option value="Quitado">Quitado</option>
+    <option value="Pendente">Pendente</option>
+    <option value="Em atraso">Em atraso</option>
+    <option value="Cancelado">Cancelado</option>
+  </select>
+  <input class="input search" type="search" id="t11-busca" autocomplete="off"
+         placeholder="Buscar por nº do contrato" aria-label="Buscar pagamentos por contrato">
+  <span class="toolbar__spacer"></span>
+  <button type="button" class="btn btn--primary" id="t11-novo">+ Novo pagamento</button>
+</div>
+
+<div class="stats" id="t11-resumo" aria-label="Resumo da situação dos pagamentos"></div>
+
+<div id="t11-lista" role="region" aria-label="Lista de pagamentos"></div>
+
+<section class="screen-foot">
+  <a class="chip" href="?tela=T02">Dashboard (T02)</a>
+  <a class="chip" href="?tela=T09">Planos (T09)</a>
+  <a class="chip" href="?tela=T10">Contratos (T10)</a>
+</section>
+
+<script type="text/tela" id="t11-code">
+(function () {
+  'use strict';
+
+  var ENT = 'pagamentos';
+  var lista = document.getElementById('t11-lista');
+  var busca = document.getElementById('t11-busca');
+  var filtro = document.getElementById('t11-filtro');
+  var resumo = document.getElementById('t11-resumo');
+
+  if (!lista || !busca || !filtro || !resumo) return;
+  if (lista.getAttribute('data-init') === '1') return;
+  lista.setAttribute('data-init', '1');
+
+  var termo = '';
+  var statusFiltro = '';
+
+  /* ---------------- valor (máscara) ---------------- */
+  function parseValor(v) {
+    var s = String(v == null ? '' : v).replace(/[^\d.,]/g, '');
+    if (!s) return NaN;
+    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    return Number(s);
+  }
+  function valorCampo(el) {
+    var n = parseValor(el.value);
+    if (!isNaN(n)) {
+      el.value = n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+  }
+  function ligarMascaraValor(el) {
+    if (!el) return;
+    el.addEventListener('input', function () { this.value = this.value.replace(/[^\d.,]/g, ''); });
+    el.addEventListener('blur', function () { valorCampo(this); });
+  }
+
+  /* ---------------- dados ---------------- */
+  function numeroContrato(id) {
+    if (id == null || id === '') return '—';
+    var c = db.get('contratos', id);
+    return c ? c.numero : '—';
+  }
+  function clienteDoContrato(id) {
+    var c = id == null ? null : db.get('contratos', id);
+    if (!c) return '';
+    var cl = db.get('clientes', c.clienteId);
+    return cl ? cl.nome : '';
+  }
+
+  function filtrar() {
+    var todos = db.list(ENT);
+    var t = termo.trim().toLowerCase();
+    return todos.filter(function (p) {
+      if (statusFiltro && p.status !== statusFiltro) return false;
+      if (!t) return true;
+      var alvo = numeroContrato(p.contratoId) + ' ' + clienteDoContrato(p.contratoId) + ' ' + p.formaPagamento;
+      return alvo.toLowerCase().indexOf(t) > -1;
+    });
+  }
+
+  var COLUNAS = [
+    { chave: 'dataPagamento', titulo: 'Data', tipo: 'data' },
+    { chave: 'valor', titulo: 'Valor', tipo: 'valor' },
+    { chave: 'formaPagamento', titulo: 'Forma de pagamento' },
+    { chave: 'status', titulo: 'Status', tipo: 'badge' },
+    { chave: 'contratoId', titulo: 'Contrato',
+      formatar: function (v, l) {
+        return ui.escapeHTML(numeroContrato(l.contratoId)) +
+          '<br><span class="text-muted">' + ui.escapeHTML(clienteDoContrato(l.contratoId)) + '</span>';
+      } }
+  ];
+
+  function acoes(l) {
+    var h = '<button type="button" class="btn btn--sm btn--outline" data-acao="editar" data-id="' +
+      l.id + '">Editar</button>';
+    if (l.status !== 'Cancelado') {
+      h += '<button type="button" class="btn btn--sm btn--danger" data-acao="cancelar" data-id="' +
+        l.id + '">Cancelar</button>';
+    }
+    return h;
+  }
+
+  /* ---------------- resumo de situação ---------------- */
+  function bloco(chave, valor, classe) {
+    return '<div class="stat"><div class="stat__k">' + ui.escapeHTML(chave) + '</div>' +
+      '<div class="stat__v' + (classe || '') + '">' + valor + '</div></div>';
+  }
+
+  function renderResumo(linhas) {
+    function contar(s) {
+      return linhas.filter(function (p) { return p.status === s; }).length;
+    }
+    var quitado = linhas.filter(function (p) { return p.status === 'Quitado'; })
+      .reduce(function (soma, p) { return soma + Number(p.valor || 0); }, 0);
+    var aberto = linhas.filter(function (p) {
+      return p.status === 'Pendente' || p.status === 'Em atraso';
+    }).reduce(function (soma, p) { return soma + Number(p.valor || 0); }, 0);
+
+    resumo.innerHTML =
+      bloco('Quitados', contar('Quitado')) +
+      bloco('Pendentes', contar('Pendente')) +
+      bloco('Em atraso', contar('Em atraso')) +
+      bloco('Valor em aberto', ui.escapeHTML(ui.formatarValor(aberto)), ' stat__v--valor') +
+      bloco('Valor quitado', ui.escapeHTML(ui.formatarValor(quitado)), ' stat__v--valor');
+  }
+
+  function render() {
+    var linhas = filtrar();
+    renderResumo(linhas);
+    lista.innerHTML = ui.renderTabela(COLUNAS, linhas, acoes, {
+      vazio: (statusFiltro || termo)
+        ? 'Nenhum pagamento para o filtro atual.'
+        : 'Nenhum pagamento registrado. Use "Novo pagamento" para começar.'
+    });
+  }
+
+  /* ---------------- formulário (modal) ---------------- */
+  function opcoesStatus(valorSel) {
+    return ['Quitado', 'Pendente', 'Em atraso', 'Cancelado'].map(function (s) {
+      return '<option value="' + s + '"' + (valorSel === s ? ' selected' : '') + '>' + s + '</option>';
+    }).join('');
+  }
+
+  function opcoesForma(valorSel) {
+    return ['Pix', 'Boleto', 'Dinheiro', 'Cartão de Crédito', 'Transferência'].map(function (s) {
+      return '<option value="' + ui.escapeHTML(s) + '"' +
+        (valorSel === s ? ' selected' : '') + '>' + ui.escapeHTML(s) + '</option>';
+    }).join('');
+  }
+
+  function opcoesContrato(valorSel) {
+    var html = '<option value="">Selecione…</option>';
+    db.list('contratos').forEach(function (c) {
+      var rotulo = c.numero + ' — ' + (clienteDoContrato(c.id) || 'sem cliente');
+      html += '<option value="' + c.id + '"' + (String(valorSel) === String(c.id) ? ' selected' : '') + '>' +
+        ui.escapeHTML(rotulo) + '</option>';
+    });
+    return html;
+  }
+
+  function abrirForm(id) {
+    var atual = id ? db.get(ENT, id) : null;
+    var form = null;
+
+    var valorInicial = atual && atual.valor != null
+      ? Number(atual.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : '';
+
+    var corpo =
+      '<form id="t11-form" novalidate autocomplete="off">' +
+        '<div class="grid-2">' +
+          '<div class="field">' +
+            '<label class="label" for="t11-data">Data do pagamento <span class="req">*</span></label>' +
+            '<input class="input" type="date" id="t11-data" name="dataPagamento" ' +
+            'value="' + ui.escapeHTML(atual && atual.dataPagamento ? atual.dataPagamento : '') + '">' +
+          '</div>' +
+          '<div class="field">' +
+            '<label class="label" for="t11-valor">Valor (R$) <span class="req">*</span></label>' +
+            '<input class="input" type="text" inputmode="decimal" id="t11-valor" name="valor" ' +
+            'placeholder="89,90" value="' + ui.escapeHTML(valorInicial) + '">' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-2">' +
+          '<div class="field">' +
+            '<label class="label" for="t11-forma">Forma de pagamento <span class="req">*</span></label>' +
+            '<select class="select" id="t11-forma" name="formaPagamento">' +
+            '<option value="">Selecione…</option>' +
+            opcoesForma(atual && atual.formaPagamento) + '</select>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label class="label" for="t11-status">Status <span class="req">*</span></label>' +
+            '<select class="select" id="t11-status" name="status">' +
+            opcoesStatus(atual && atual.status ? atual.status : 'Pendente') + '</select>' +
+          '</div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label class="label" for="t11-contrato">Contrato vinculado <span class="req">*</span></label>' +
+          '<select class="select" id="t11-contrato" name="contratoId">' +
+          opcoesContrato(atual && atual.contratoId) + '</select>' +
+        '</div>' +
+      '</form>';
+
+    function salvar() {
+      if (!form) return;
+      var r = ui.validarForm(form, {
+        dataPagamento: { obrigatorio: true, mensagem: 'Informe a data do pagamento.' },
+        formaPagamento: { obrigatorio: true, mensagem: 'Selecione a forma de pagamento.' },
+        status: { obrigatorio: true, mensagem: 'Selecione o status.' },
+        contratoId: { obrigatorio: true, mensagem: 'Vincule o pagamento a um contrato.' }
+      });
+      var ok = r.ok;
+      var inValor = form.querySelector('[name="valor"]');
+      var n = parseValor(inValor.value);
+      if (inValor.value.trim() === '') {
+        if (ok) { ui.marcarErro(inValor, 'Valor é obrigatório.'); inValor.focus(); }
+        ok = false;
+      } else if (isNaN(n) || n <= 0) {
+        if (ok) { ui.marcarErro(inValor, 'Informe um valor válido (ex.: 89,90).'); inValor.focus(); }
+        ok = false;
+      } else {
+        ui.limparErro(inValor);
+      }
+      if (!ok) { ui.toast('Corrija os campos destacados.', 'erro'); return; }
+
+      var dados = {
+        dataPagamento: form.querySelector('[name="dataPagamento"]').value,
+        valor: Math.round(n * 100) / 100,
+        formaPagamento: form.querySelector('[name="formaPagamento"]').value,
+        status: form.querySelector('[name="status"]').value,
+        contratoId: Number(form.querySelector('[name="contratoId"]').value)
+      };
+      if (atual) dados.id = atual.id;
+      db.save(ENT, dados);
+
+      ui.fecharModal();
+      ui.toast(atual ? 'Pagamento atualizado com sucesso.' : 'Pagamento registrado com sucesso.', 'sucesso');
+      render();
+    }
+
+    ui.abrirModal(atual ? 'Editar pagamento' : 'Novo pagamento', corpo, {
+      acoes: [
+        { rotulo: 'Cancelar', classe: 'btn--outline' },
+        { rotulo: 'Salvar', classe: 'btn--primary', fecha: false, aoClicar: salvar }
+      ],
+      aoAbrir: function (backdrop) {
+        form = backdrop.querySelector('form');
+        if (!form) return;
+        form.addEventListener('submit', function (e) { e.preventDefault(); salvar(); });
+        ligarMascaraValor(form.querySelector('[name="valor"]'));
+        Array.prototype.forEach.call(form.querySelectorAll('[name]'), function (el) {
+          el.addEventListener('input', function () { ui.limparErro(this); });
+          el.addEventListener('change', function () { ui.limparErro(this); });
+        });
+        var primeiro = form.querySelector('[name="dataPagamento"]');
+        if (primeiro) primeiro.focus();
+      }
+    });
+  }
+
+  /* ---------------- cancelar pagamento (confirmação) ---------------- */
+  function cancelar(id) {
+    var p = db.get(ENT, id);
+    if (!p) return;
+    ui.confirmar({
+      titulo: 'Cancelar pagamento',
+      mensagem: 'Deseja cancelar o pagamento de ' + ui.formatarValor(p.valor) + ' referente ao contrato "' +
+        numeroContrato(p.contratoId) + '"? O registro será mantido com status Cancelado.',
+      rotuloOk: 'Cancelar pagamento',
+      aoConfirmar: function () {
+        p.status = 'Cancelado';
+        db.save(ENT, p);
+        ui.toast('Pagamento cancelado com sucesso.', 'aviso');
+        render();
+      }
+    });
+  }
+
+  /* ---------------- eventos ---------------- */
+  function aoClicar(e) {
+    var btn = e.target.closest ? e.target.closest('[data-acao]') : null;
+    if (!btn || !lista.contains(btn)) return;
+    var id = Number(btn.getAttribute('data-id'));
+    var acao = btn.getAttribute('data-acao');
+    if (acao === 'editar') abrirForm(id);
+    else if (acao === 'cancelar') cancelar(id);
+  }
+
+  function init() {
+    ui.estadoLoading(lista, 'Carregando pagamentos…');
+    filtro.addEventListener('change', function () { statusFiltro = this.value; render(); });
+    busca.addEventListener('input', function () { termo = this.value; render(); });
+    document.getElementById('t11-novo').addEventListener('click', function () { abrirForm(null); });
+    lista.addEventListener('click', aoClicar);
+    setTimeout(render, 150);
+  }
+
+  init();
+})();
+</script>
+<img class="tela-boot" alt="" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0"
+     src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+     onload="(function(){var s=document.getElementById('t11-code');if(!s||s.getAttribute('data-boot'))return;s.setAttribute('data-boot','1');new Function(s.textContent)();})()">

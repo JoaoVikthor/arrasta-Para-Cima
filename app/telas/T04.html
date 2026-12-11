@@ -1,0 +1,186 @@
+<!-- T04 · Registrar Velório (RF03) -->
+<section class="screen-head">
+  <span class="screen-tag">T04</span>
+  <div>
+    <h1>Registrar Velório</h1>
+    <p class="screen-meta">Módulo Atendimento · Recepcionista · <b>RF03</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Recepcionista</span>
+</section>
+
+<style>
+  .tela-painel { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--sp-5); align-items: start; }
+  .screen-foot__label { font-family: var(--font-title); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+  @media (max-width: 768px) { .tela-painel, .tela-painel .grid-2 { grid-template-columns: minmax(0,1fr); } }
+</style>
+
+<div class="alert alert--info">
+  <span aria-hidden="true">ℹ</span>
+  <span>Pré-condição: óbito já registrado (RF02). Selecione o óbito que origina este velório.</span>
+</div>
+
+<div class="tela-painel">
+  <form class="card" id="form-t04" novalidate>
+    <h2 class="card__title">Dados do velório</h2>
+    <p class="card__sub">Campos da entidade <b>Velorio</b> (RF03). Campos com <span class="req">*</span> são obrigatórios.</p>
+
+    <div class="field">
+      <label class="label" for="t04-obito">Óbito vinculado (RF02) <span class="req">*</span></label>
+      <div id="t04-obito-box">
+        <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando óbitos…</span></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label class="label" for="t04-data">Data <span class="req">*</span></label>
+        <input class="input" id="t04-data" name="data" type="date">
+      </div>
+      <div class="field">
+        <label class="label" for="t04-horario">Horário <span class="req">*</span></label>
+        <input class="input" id="t04-horario" name="horario" type="time">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="t04-local">Local (localTipo) <span class="req">*</span></label>
+      <select class="select" id="t04-local" name="localTipo">
+        <option value="">Selecione o local</option>
+        <option>Funerária</option>
+        <option>Residência</option>
+        <option>Capela/Templo</option>
+        <option>Igreja</option>
+        <option>Cemitério</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="label" for="t04-endereco">Endereço <span class="req">*</span></label>
+      <input class="input" id="t04-endereco" name="endereco" type="text" placeholder="Rua, número, bairro, cidade/UF" autocomplete="off">
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit" id="t04-salvar">Salvar velório</button>
+      <a class="btn btn--outline" href="?tela=T02">Cancelar</a>
+      <span class="hint" id="t04-status" role="status"></span>
+    </div>
+  </form>
+
+  <div class="card">
+    <h2 class="card__title">Velórios registrados</h2>
+    <div id="t04-tabela">
+      <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando velórios…</span></div>
+    </div>
+  </div>
+</div>
+
+<nav class="screen-foot">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T02"><b>T02</b>&nbsp;Dashboard</a>
+  <a class="chip" href="?tela=T03"><b>T03</b>&nbsp;Óbito</a>
+  <a class="chip" href="?tela=T05"><b>T05</b>&nbsp;Transporte</a>
+</nav>
+
+<!-- boot: <script> via innerHTML não executa; o gatilho abaixo injeta este bloco ao montar -->
+<script type="text/plain" id="boot-t04">
+(function () {
+  'use strict';
+
+  var form = document.getElementById('form-t04');
+  var boxObito = document.getElementById('t04-obito-box');
+  var tabelaBox = document.getElementById('t04-tabela');
+  if (!form || form.getAttribute('data-pronto')) return;
+  form.setAttribute('data-pronto', '1');
+
+  /* ---------- estados loading (curtos) ao montar ---------- */
+  ui.estadoLoading(boxObito, 'Carregando óbitos…');
+  ui.estadoLoading(tabelaBox, 'Carregando velórios…');
+  setTimeout(montarTudo, 300);
+
+  function montarTudo() {
+    montarSelectObitos();
+    montarTabela();
+  }
+
+  function montarSelectObitos() {
+    var obitos = db.list('obitos');
+    var html;
+    if (!obitos.length) {
+      html = '<option value="" disabled selected>Nenhum óbito registrado — cadastre em T03</option>';
+    } else {
+      html = '<option value="">Selecione o óbito</option>';
+      obitos.forEach(function (o) {
+        html += '<option value="' + o.id + '">' + ui.escapeHTML(o.nomeFalecido) + ' · ' + ui.formatarData(o.dataMorte) + '</option>';
+      });
+    }
+    boxObito.innerHTML = '<select class="select" id="t04-obito" name="obitoId">' + html + '</select>';
+  }
+
+  function montarTabela() {
+    var linhas = db.list('velorios').sort(function (a, b) {
+      return String(b.data).localeCompare(String(a.data));
+    });
+    tabelaBox.innerHTML = ui.renderTabela(
+      [
+        {
+          chave: 'obitoId', titulo: 'Óbito',
+          formatar: function (v) {
+            var o = db.get('obitos', v);
+            return ui.escapeHTML(o ? o.nomeFalecido : '—');
+          }
+        },
+        { chave: 'data', titulo: 'Data', tipo: 'data' },
+        { chave: 'horario', titulo: 'Horário' },
+        { chave: 'localTipo', titulo: 'Local' },
+        { chave: 'endereco', titulo: 'Endereço' }
+      ],
+      linhas,
+      null,
+      { vazio: 'Nenhum velório registrado até o momento.' }
+    );
+  }
+
+  /* ---------- limpa erro enquanto o usuário corrige ---------- */
+  function limpar(input) {
+    if (input && input.classList && input.classList.contains('input--error')) ui.limparErro(input);
+  }
+  form.addEventListener('input', function (e) { limpar(e.target); });
+  form.addEventListener('change', function (e) { limpar(e.target); });
+
+  /* ---------- submit → grava no mock ---------- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var r = ui.validarForm(form, {
+      obitoId: { obrigatorio: true, mensagemObrigatorio: 'Selecione o óbito vinculado (RF02).' },
+      data: { obrigatorio: true, mensagemObrigatorio: 'Informe a data do velório.' },
+      horario: { obrigatorio: true, mensagemObrigatorio: 'Informe o horário do velório.' },
+      localTipo: { obrigatorio: true, mensagemObrigatorio: 'Selecione o local do velório.' },
+      endereco: {
+        obrigatorio: true, min: 5,
+        mensagemObrigatorio: 'Informe o endereço do velório.',
+        mensagem: 'Informe rua, número e bairro.'
+      }
+    });
+    if (!r.ok) { ui.toast('Corrija os campos destacados.', 'erro'); return; }
+
+    var registro = db.save('velorios', {
+      obitoId: Number(form.querySelector('[name="obitoId"]').value),
+      data: form.querySelector('[name="data"]').value,
+      horario: form.querySelector('[name="horario"]').value,
+      localTipo: form.querySelector('[name="localTipo"]').value,
+      endereco: form.querySelector('[name="endereco"]').value.trim()
+    });
+
+    ui.toast('Velório #' + registro.id + ' registrado com sucesso.', 'sucesso');
+    document.getElementById('t04-status').textContent = 'Registro #' + registro.id + ' salvo. Redirecionando…';
+    document.getElementById('t04-salvar').disabled = true;
+    montarTabela();
+
+    /* navegação prevista: T04 → T02 */
+    setTimeout(function () { location.href = '?tela=T02'; }, 1400);
+  });
+})();
+</script>
+<img src="data:," alt="" aria-hidden="true" style="position:absolute;width:0;height:0;border:0" onerror="(function(){var b=document.getElementById('boot-t04');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" onload="(function(){var b=document.getElementById('boot-t04');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()"></svg>

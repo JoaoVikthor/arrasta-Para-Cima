@@ -1,0 +1,197 @@
+<!-- T15 · Pesquisar Registro de Túmulos · RF13 -->
+<section class="screen-head">
+  <span class="screen-tag">T15</span>
+  <div>
+    <h1>Pesquisar Registro de Túmulos</h1>
+    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF13</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Coveiro</span>
+</section>
+
+<form class="toolbar" id="t15-busca" role="search">
+  <div class="search">
+    <label class="label" for="t15-q">Buscar por nome do óbito ou código de localização</label>
+    <input class="input" type="search" id="t15-q" name="q" placeholder="Ex.: Sebastião, A-01-01, Quadra B">
+  </div>
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">Pesquisar</button>
+    <button class="btn btn--outline" type="button" id="t15-limpar">Limpar</button>
+  </div>
+</form>
+
+<div class="panel-grid">
+  <div>
+    <p class="hint" id="t15-contagem" aria-live="polite">Digite um nome ou código e pesquise.</p>
+    <div id="t15-resultados">
+      <div class="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Carregando registros…</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="t15-detalhes">
+    <h2 class="card__title">Detalhes</h2>
+    <div class="empty"><span>Selecione um registro na lista para ver os detalhes.</span></div>
+  </div>
+</div>
+
+<nav class="screen-foot" aria-label="Navegação">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
+  <a class="chip" href="?tela=T13"><b>T13</b> Covas disponíveis</a>
+  <a class="chip" href="?tela=T14"><b>T14</b> Entrada de túmulo</a>
+</nav>
+
+<style>
+  .screen-foot__label{font-family:var(--font-title);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+  .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:14px;margin:0}
+  .kv dt{color:var(--text-muted)}
+  .kv dd{margin:0;font-family:var(--font-title);font-weight:600;font-size:14px;color:var(--c-primary-dark)}
+  .panel-grid > *{margin-bottom:var(--sp-5)}
+  @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}.panel-grid > *{margin-bottom:var(--sp-4)}}
+</style>
+
+<script type="text/x-tela" id="apc-codigo-t15">
+(function () {
+  'use strict';
+
+  var form = document.getElementById('t15-busca');
+  var campo = document.getElementById('t15-q');
+  var alvo = document.getElementById('t15-resultados');
+  var detalhes = document.getElementById('t15-detalhes');
+  var contagem = document.getElementById('t15-contagem');
+  if (!form || !campo || !alvo || !detalhes) return;
+
+  var consulta = '';
+  var selecionado = null;
+
+  function normalizar(v) {
+    return String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function descCova(id) {
+    if (id == null) return '—';
+    var c = db.get('covas', id);
+    return c ? 'Quadra ' + c.quadra + ' · lote ' + c.lote + ' · nº ' + c.numero : '—';
+  }
+
+  function obitoDe(t) { return t.obitoId != null ? db.get('obitos', t.obitoId) : null; }
+
+  function nomeObito(t) {
+    var o = obitoDe(t);
+    return o ? o.nomeFalecido : 'Sem óbito vinculado';
+  }
+
+  function resultados() {
+    var termo = normalizar(consulta).trim();
+    var todos = db.list('tumulos');
+    if (!termo) return todos;
+    return todos.filter(function (t) {
+      var o = obitoDe(t);
+      var alvoBusca = [t.codigoLocalizacao, t.status, descCova(t.covaId), o ? o.nomeFalecido : ''].join(' ');
+      return normalizar(alvoBusca).indexOf(termo) !== -1;
+    });
+  }
+
+  var COLUNAS = [
+    { chave: 'codigoLocalizacao', titulo: 'Código', formatar: function (v) { return '<b>' + ui.escapeHTML(v) + '</b>'; } },
+    { chave: 'covaId', titulo: 'Localização', formatar: function (v) { return ui.escapeHTML(descCova(v)); } },
+    { chave: 'obitoId', titulo: 'Falecido', formatar: function (v, linha) { return ui.escapeHTML(nomeObito(linha)); } },
+    { chave: 'dataEntrada', titulo: 'Entrada', tipo: 'data' },
+    { chave: 'status', titulo: 'Status', tipo: 'badge' }
+  ];
+
+  function acoes(linha) {
+    return '<button type="button" class="btn btn--sm btn--outline" data-acao="detalhe" data-id="' + linha.id + '">Detalhes</button>';
+  }
+
+  function renderLista() {
+    if (!alvo.isConnected) return;
+    var linhas = resultados();
+    alvo.innerHTML = ui.renderTabela(COLUNAS, linhas, acoes, {
+      vazio: consulta
+        ? 'Nenhum registro encontrado para "' + consulta + '". Ajuste o nome ou o código de localização.'
+        : 'Nenhum túmulo registrado.'
+    });
+    if (contagem) {
+      contagem.textContent = consulta
+        ? (linhas.length === 1 ? '1 resultado para "' + consulta + '".' : linhas.length + ' resultados para "' + consulta + '".')
+        : (linhas.length === 1 ? '1 túmulo registrado.' : linhas.length + ' túmulos registrados.');
+    }
+    if (linhas.length) {
+      if (!selecionado || !linhas.some(function (l) { return l.id === selecionado.id; })) selecionado = linhas[0];
+    } else {
+      selecionado = null;
+    }
+    renderDetalhes();
+  }
+
+  function contagemRegistros(entidade, campo, valor) {
+    return db.list(entidade).filter(function (item) { return item[campo] === valor; }).length;
+  }
+
+  function renderDetalhes() {
+    if (!detalhes.isConnected) return;
+    if (!selecionado) {
+      detalhes.innerHTML = '<h2 class="card__title">Detalhes</h2>' +
+        '<div class="empty"><span>Nenhum registro selecionado.</span></div>';
+      return;
+    }
+    var t = selecionado;
+    var o = obitoDe(t);
+    var manutencoes = contagemRegistros('manutencoes', 'tumuloId', t.id);
+    var exumacoes = contagemRegistros('exumacoes', 'tumuloId', t.id);
+
+    detalhes.innerHTML =
+      '<h2 class="card__title">Detalhes — ' + ui.escapeHTML(t.codigoLocalizacao) + '</h2>' +
+      '<dl class="kv">' +
+        '<dt>Localização</dt><dd>' + ui.escapeHTML(descCova(t.covaId)) + '</dd>' +
+        '<dt>Cova</dt><dd>' + ui.escapeHTML(t.covaId != null ? 'Cova #' + t.covaId : '—') + '</dd>' +
+        '<dt>Falecido</dt><dd>' + ui.escapeHTML(o ? o.nomeFalecido : 'Sem óbito vinculado') + '</dd>' +
+        '<dt>Óbito</dt><dd>' + ui.escapeHTML(o ? ui.formatarData(o.dataMorte) : '—') + '</dd>' +
+        '<dt>Data de entrada</dt><dd>' + ui.escapeHTML(ui.formatarData(t.dataEntrada)) + '</dd>' +
+        '<dt>Status</dt><dd>' + ui.badge(t.status) + '</dd>' +
+        '<dt>Manutenções</dt><dd>' + manutencoes + ' registro(s) · RF14</dd>' +
+        '<dt>Exumações</dt><dd>' + exumacoes + ' registro(s) · RF15</dd>' +
+      '</dl>' +
+      '<div class="form-actions">' +
+        '<a class="btn btn--primary btn--sm" href="?tela=T16&tumulo=' + t.id + '">Manutenção → T16</a>' +
+        '<a class="btn btn--secondary btn--sm" href="?tela=T17&tumulo=' + t.id + '">Exumação → T17</a>' +
+        '<a class="btn btn--outline btn--sm" href="?tela=T14">Entrada → T14</a>' +
+      '</div>';
+  }
+
+  alvo.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-acao="detalhe"]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var achado = db.get('tumulos', id);
+    if (!achado) return;
+    selecionado = achado;
+    renderDetalhes();
+    detalhes.scrollIntoView({ block: 'nearest' });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    consulta = campo.value;
+    if (ui.validarCampo(campo, { max: 80 })) {
+      alvo.innerHTML = '<div class="loading"><span class="spinner" aria-hidden="true"></span><span>Pesquisando…</span></div>';
+      if (contagem) contagem.textContent = 'Pesquisando…';
+      setTimeout(renderLista, 200);
+    }
+  });
+
+  document.getElementById('t15-limpar').addEventListener('click', function () {
+    campo.value = '';
+    consulta = '';
+    ui.limparErro(campo);
+    renderLista();
+    campo.focus();
+  });
+
+  setTimeout(renderLista, 120);
+})();
+</script>
+<details open hidden ontoggle="(function(){var c=document.getElementById('apc-codigo-t15');if(window.__apcT15===c)return;window.__apcT15=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>

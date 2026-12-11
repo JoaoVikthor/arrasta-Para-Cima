@@ -1,0 +1,202 @@
+<!-- T14 · Registrar Entrada/Localização de Túmulo · RF12 -->
+<section class="screen-head">
+  <span class="screen-tag">T14</span>
+  <div>
+    <h1>Registrar Entrada / Localização de Túmulo</h1>
+    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF12</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Coveiro</span>
+</section>
+
+<div class="alert alert--info">
+  Vínculo obrigatório: <b>óbito (RF02) + cova (RF11)</b>. A lista de covas traz apenas as que <b>não estão disponíveis</b> — reserve em T13 antes.
+</div>
+
+<form class="card" id="t14-form" novalidate>
+  <h2 class="card__title">Entrada e localização</h2>
+  <p class="card__sub">Campos da entidade <b>Tumulo</b> (RF12).</p>
+
+  <div class="grid-2">
+    <div class="field">
+      <label class="label" for="t14-codigo">Código de localização <span class="req">*</span></label>
+      <input class="input" type="text" id="t14-codigo" name="codigoLocalizacao" placeholder="Ex.: A-02-03" required>
+    </div>
+    <div class="field">
+      <label class="label" for="t14-data">Data de entrada <span class="req">*</span></label>
+      <input class="input" type="date" id="t14-data" name="dataEntrada" required>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label class="label" for="t14-status">Status <span class="req">*</span></label>
+      <select class="select" id="t14-status" name="status" required>
+        <option value="">Selecione o status</option>
+        <option value="Ocupado">Ocupado</option>
+        <option value="Reservado">Reservado</option>
+        <option value="Em manutenção">Em manutenção</option>
+        <option value="Exumado">Exumado</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="label" for="t14-obito">Óbito vinculado (RF02) <span class="req">*</span></label>
+      <select class="select" id="t14-obito" name="obitoId" required>
+        <option value="">Selecione o óbito</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="label" for="t14-cova">Cova vinculada (RF11) — não disponível <span class="req">*</span></label>
+    <select class="select" id="t14-cova" name="covaId" required>
+      <option value="">Selecione a cova</option>
+    </select>
+    <p class="hint">Somente covas com <b>disponivel = false</b> (reservadas ou ocupadas).</p>
+  </div>
+
+  <div class="field">
+    <label class="label" for="t14-obs">Observações</label>
+    <textarea class="textarea" id="t14-obs" name="observacoes" placeholder="Condições da localização, familiares responsáveis..."></textarea>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">Salvar entrada</button>
+    <button class="btn btn--outline" type="reset" id="t14-reset">Cancelar</button>
+  </div>
+</form>
+
+<div class="card">
+  <h2 class="card__title">Últimos túmulos registrados</h2>
+  <div id="t14-tabela">
+    <div class="loading">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Carregando túmulos…</span>
+    </div>
+  </div>
+</div>
+
+<nav class="screen-foot" aria-label="Navegação">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T13"><b>T13</b> Covas disponíveis</a>
+  <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar túmulos</a>
+  <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
+</nav>
+
+<style>
+  .screen-foot__label{font-family:var(--font-title);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+  @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<script type="text/x-tela" id="apc-codigo-t14">
+(function () {
+  'use strict';
+
+  var form = document.getElementById('t14-form');
+  var alvo = document.getElementById('t14-tabela');
+  if (!form || !alvo) return;
+
+  var selObito = form.querySelector('[name="obitoId"]');
+  var selCova = form.querySelector('[name="covaId"]');
+
+  var COLUNAS = [
+    { chave: 'codigoLocalizacao', titulo: 'Código', formatar: function (v) { return '<b>' + ui.escapeHTML(v) + '</b>'; } },
+    { chave: 'covaId', titulo: 'Cova', formatar: function (v) { return ui.escapeHTML(descCova(v)); } },
+    { chave: 'dataEntrada', titulo: 'Data de entrada', tipo: 'data' },
+    { chave: 'status', titulo: 'Status', tipo: 'badge' }
+  ];
+
+  function descCova(id) {
+    if (id == null) return '—';
+    var c = db.get('covas', id);
+    if (!c) return '—';
+    return 'Quadra ' + c.quadra + ' · lote ' + c.lote + ' · nº ' + c.numero;
+  }
+
+  function nomeObito(id) {
+    if (id == null) return '—';
+    var o = db.get('obitos', id);
+    return o ? o.nomeFalecido : '—';
+  }
+
+  function montarObitos() {
+    var atual = selObito.value;
+    selObito.innerHTML = '<option value="">Selecione o óbito</option>' +
+      db.list('obitos').map(function (o) {
+        return '<option value="' + o.id + '">' + ui.escapeHTML(o.nomeFalecido + ' · ' + ui.formatarData(o.dataMorte)) + '</option>';
+      }).join('');
+    selObito.value = atual;
+  }
+
+  function montarCovas() {
+    var atual = selCova.value;
+    var covas = db.list('covas').filter(function (c) { return c.disponivel === false; });
+    selCova.innerHTML = '<option value="">Selecione a cova</option>' +
+      covas.map(function (c) {
+        return '<option value="' + c.id + '">' + ui.escapeHTML('Quadra ' + c.quadra + ' · lote ' + c.lote + ' · nº ' + c.numero) + '</option>';
+      }).join('');
+    if (atual && Array.prototype.some.call(selCova.options, function (o) { return o.value === atual; })) {
+      selCova.value = atual;
+    }
+    if (!covas.length) {
+      selCova.innerHTML = '<option value="">Nenhuma cova reservada — reserve em T13</option>';
+      selCova.disabled = true;
+    } else {
+      selCova.disabled = false;
+    }
+  }
+
+  function renderTabela() {
+    if (!alvo.isConnected) return;
+    var linhas = db.list('tumulos').sort(function (a, b) { return b.id - a.id; }).slice(0, 6);
+    alvo.innerHTML = ui.renderTabela(COLUNAS, linhas, null, {
+      vazio: 'Nenhum túmulo registrado ainda.'
+    });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var regras = {
+      codigoLocalizacao: { obrigatorio: true, mensagemObrigatorio: 'Informe o código de localização.' },
+      dataEntrada: { obrigatorio: true, mensagemObrigatorio: 'Informe a data de entrada.' },
+      status: { obrigatorio: true, mensagemObrigatorio: 'Selecione o status.' },
+      obitoId: { obrigatorio: true, mensagemObrigatorio: 'Selecione o óbito vinculado.' },
+      covaId: { obrigatorio: true, mensagemObrigatorio: 'Selecione a cova vinculada.' }
+    };
+    var r = ui.validarForm(form, regras);
+    if (!r.ok) {
+      ui.toast('Corrija os campos destacados.', 'erro');
+      return;
+    }
+
+    var covaId = Number(selCova.value);
+    var registro = {
+      codigoLocalizacao: form.codigoLocalizacao.value.trim(),
+      dataEntrada: form.dataEntrada.value,
+      status: form.status.value,
+      obitoId: Number(selObito.value),
+      covaId: covaId,
+      observacoes: form.observacoes.value.trim()
+    };
+
+    db.save('tumulos', registro);
+    db.save('covas', { id: covaId, disponivel: false });
+
+    ui.toast('Entrada registrada para ' + registro.codigoLocalizacao + ' (óbito: ' + nomeObito(registro.obitoId) + ').', 'sucesso');
+    form.reset();
+    montarCovas();
+    renderTabela();
+  });
+
+  document.getElementById('t14-reset').addEventListener('click', function () {
+    setTimeout(function () {
+      ui.toast('Formulário limpo.', 'info');
+    }, 0);
+  });
+
+  montarObitos();
+  montarCovas();
+  setTimeout(renderTabela, 120);
+})();
+</script>
+<details open hidden ontoggle="(function(){var c=document.getElementById('apc-codigo-t14');if(window.__apcT14===c)return;window.__apcT14=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>

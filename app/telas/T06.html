@@ -1,0 +1,185 @@
+<!-- T06 · Registrar Preparação de Corpo (RF05) -->
+<section class="screen-head">
+  <span class="screen-tag">T06</span>
+  <div>
+    <h1>Registrar Preparação de Corpo</h1>
+    <p class="screen-meta">Módulo Atendimento · Recepcionista · <b>RF05</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Recepcionista</span>
+</section>
+
+<style>
+  .tela-painel { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--sp-5); align-items: start; }
+  .screen-foot__label { font-family: var(--font-title); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+  @media (max-width: 768px) { .tela-painel, .tela-painel .grid-2 { grid-template-columns: minmax(0,1fr); } }
+</style>
+
+<div class="alert alert--info">
+  <span aria-hidden="true">ℹ</span>
+  <span>Pré-condição: óbito já registrado (RF02). Documente a preparação antes do velório.</span>
+</div>
+
+<div class="tela-painel">
+  <form class="card" id="form-t06" novalidate>
+    <h2 class="card__title">Preparação de corpo</h2>
+    <p class="card__sub">Campos da entidade <b>PreparacaoCorpo</b> (RF05). Campos com <span class="req">*</span> são obrigatórios.</p>
+
+    <div class="field">
+      <label class="label" for="t06-obito">Óbito vinculado (RF02) <span class="req">*</span></label>
+      <div id="t06-obito-box">
+        <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando óbitos…</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="t06-tipo">Tipo de procedimento <span class="req">*</span></label>
+      <select class="select" id="t06-tipo" name="tipoProcedimento">
+        <option value="">Selecione o procedimento</option>
+        <option>Higienização simples</option>
+        <option>Embalamento e higienização</option>
+        <option>Tanatopraxia</option>
+        <option>Vestimenta</option>
+        <option>Maquiagem definitiva</option>
+        <option>Outro</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label class="label" for="t06-dataHora">Data e hora <span class="req">*</span></label>
+        <input class="input" id="t06-dataHora" name="dataHora" type="datetime-local">
+      </div>
+      <div class="field">
+        <label class="label" for="t06-responsavel">Responsável <span class="req">*</span></label>
+        <input class="input" id="t06-responsavel" name="responsavel" type="text" placeholder="Nome do profissional responsável" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="t06-obs">Observações</label>
+      <textarea class="textarea" id="t06-obs" name="observacoes" placeholder="Condições do corpo, materiais usados, restrições… (opcional)"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit" id="t06-salvar">Salvar preparação</button>
+      <a class="btn btn--outline" href="?tela=T02">Cancelar</a>
+      <span class="hint" id="t06-status" role="status"></span>
+    </div>
+  </form>
+
+  <div class="card">
+    <h2 class="card__title">Preparações registradas</h2>
+    <div id="t06-tabela">
+      <div class="loading"><span class="spinner" aria-hidden="true"></span><span>Carregando preparações…</span></div>
+    </div>
+  </div>
+</div>
+
+<nav class="screen-foot">
+  <span class="screen-foot__label">Navegação</span>
+  <a class="chip" href="?tela=T02"><b>T02</b>&nbsp;Dashboard</a>
+  <a class="chip" href="?tela=T05"><b>T05</b>&nbsp;Transporte</a>
+  <a class="chip" href="?tela=T07"><b>T07</b>&nbsp;Sepultamento</a>
+</nav>
+
+<!-- boot: <script> via innerHTML não executa; o gatilho abaixo injeta este bloco ao montar -->
+<script type="text/plain" id="boot-t06">
+(function () {
+  'use strict';
+
+  var form = document.getElementById('form-t06');
+  var boxObito = document.getElementById('t06-obito-box');
+  var tabelaBox = document.getElementById('t06-tabela');
+  if (!form || form.getAttribute('data-pronto')) return;
+  form.setAttribute('data-pronto', '1');
+
+  /* ---------- estados loading (curtos) ao montar ---------- */
+  ui.estadoLoading(boxObito, 'Carregando óbitos…');
+  ui.estadoLoading(tabelaBox, 'Carregando preparações…');
+  setTimeout(montarTudo, 300);
+
+  function montarTudo() {
+    montarSelectObitos();
+    montarTabela();
+  }
+
+  function montarSelectObitos() {
+    var obitos = db.list('obitos');
+    var html;
+    if (!obitos.length) {
+      html = '<option value="" disabled selected>Nenhum óbito registrado — cadastre em T03</option>';
+    } else {
+      html = '<option value="">Selecione o óbito</option>';
+      obitos.forEach(function (o) {
+        html += '<option value="' + o.id + '">' + ui.escapeHTML(o.nomeFalecido) + ' · ' + ui.formatarData(o.dataMorte) + '</option>';
+      });
+    }
+    boxObito.innerHTML = '<select class="select" id="t06-obito" name="obitoId">' + html + '</select>';
+  }
+
+  function montarTabela() {
+    var linhas = db.list('preparacoes').sort(function (a, b) {
+      return String(b.dataHora).localeCompare(String(a.dataHora));
+    });
+    tabelaBox.innerHTML = ui.renderTabela(
+      [
+        {
+          chave: 'obitoId', titulo: 'Óbito',
+          formatar: function (v) {
+            var o = db.get('obitos', v);
+            return ui.escapeHTML(o ? o.nomeFalecido : '—');
+          }
+        },
+        { chave: 'tipoProcedimento', titulo: 'Procedimento' },
+        { chave: 'dataHora', titulo: 'Data/hora', tipo: 'data', comHora: true },
+        { chave: 'responsavel', titulo: 'Responsável' }
+      ],
+      linhas,
+      null,
+      { vazio: 'Nenhuma preparação registrada até o momento.' }
+    );
+  }
+
+  /* ---------- limpa erro enquanto o usuário corrige ---------- */
+  function limpar(input) {
+    if (input && input.classList && input.classList.contains('input--error')) ui.limparErro(input);
+  }
+  form.addEventListener('input', function (e) { limpar(e.target); });
+  form.addEventListener('change', function (e) { limpar(e.target); });
+
+  /* ---------- submit → grava no mock ---------- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var r = ui.validarForm(form, {
+      obitoId: { obrigatorio: true, mensagemObrigatorio: 'Selecione o óbito vinculado (RF02).' },
+      tipoProcedimento: { obrigatorio: true, mensagemObrigatorio: 'Selecione o tipo de procedimento.' },
+      dataHora: { obrigatorio: true, mensagemObrigatorio: 'Informe a data e hora da preparação.' },
+      responsavel: {
+        obrigatorio: true, min: 3,
+        mensagemObrigatorio: 'Informe o responsável pela preparação.',
+        mensagem: 'Informe o nome do responsável.'
+      }
+    });
+    if (!r.ok) { ui.toast('Corrija os campos destacados.', 'erro'); return; }
+
+    var registro = db.save('preparacoes', {
+      obitoId: Number(form.querySelector('[name="obitoId"]').value),
+      tipoProcedimento: form.querySelector('[name="tipoProcedimento"]').value,
+      dataHora: form.querySelector('[name="dataHora"]').value,
+      responsavel: form.querySelector('[name="responsavel"]').value.trim(),
+      observacoes: form.querySelector('[name="observacoes"]').value.trim()
+    });
+
+    ui.toast('Preparação #' + registro.id + ' registrada com sucesso.', 'sucesso');
+    document.getElementById('t06-status').textContent = 'Registro #' + registro.id + ' salvo. Redirecionando…';
+    document.getElementById('t06-salvar').disabled = true;
+    montarTabela();
+
+    /* navegação prevista: T06 → T02 */
+    setTimeout(function () { location.href = '?tela=T02'; }, 1400);
+  });
+})();
+</script>
+<img src="data:," alt="" aria-hidden="true" style="position:absolute;width:0;height:0;border:0" onerror="(function(){var b=document.getElementById('boot-t06');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" onload="(function(){var b=document.getElementById('boot-t06');if(!b)return;var t=b.textContent;b.parentNode.removeChild(b);var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);})()"></svg>

@@ -1,0 +1,277 @@
+<!-- T09 · Gerenciar Planos Funerários · RF08 -->
+<section class="screen-head">
+  <span class="screen-tag">T09</span>
+  <div>
+    <h1>Gerenciar Planos Funerários</h1>
+    <p class="screen-meta">Módulo Financeiro · Recepcionista · <b>RF08</b> · RNF04</p>
+  </div>
+  <span class="screen-role badge badge--info">Recepcionista</span>
+</section>
+
+<style>
+/* T09 · tabela empilha em card ≤768px (RNF04) */
+@media (max-width: 768px) {
+  #t09-lista .table-wrap { overflow: visible; border: 0; background: transparent; border-radius: 0; }
+  #t09-lista .table { min-width: 0; display: block; }
+  #t09-lista .table thead { display: none; }
+  #t09-lista .table tbody { display: block; }
+  #t09-lista .table tbody tr {
+    display: block; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--r-lg); box-shadow: var(--sh-2);
+    margin: 0 0 var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-2);
+  }
+  #t09-lista .table tbody tr:last-child { margin-bottom: var(--sp-3); }
+  #t09-lista .table tbody td {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--sp-3); padding: 10px 0; text-align: left !important;
+    border-bottom: 1px dashed var(--border);
+  }
+  #t09-lista .table tbody tr td:last-child { border-bottom: 0; }
+  #t09-lista .table tbody td::before {
+    flex: 0 0 auto; font-family: var(--font-title); font-size: 12px; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted);
+  }
+  #t09-lista .table tbody td:nth-child(1)::before { content: 'Plano'; }
+  #t09-lista .table tbody td:nth-child(2)::before { content: 'Descrição'; }
+  #t09-lista .table tbody td:nth-child(3)::before { content: 'Valor mensal'; }
+  #t09-lista .table tbody td:nth-child(4)::before { content: 'Serviços inclusos'; }
+  #t09-lista .table tbody td:nth-child(5)::before { content: 'Status'; }
+  #t09-lista .table tbody td:nth-child(6)::before { content: 'Ações'; }
+}
+</style>
+
+<div class="toolbar">
+  <input class="input search" type="search" id="t09-busca" autocomplete="off"
+         placeholder="Buscar por nome, descrição ou serviço" aria-label="Buscar planos">
+  <span class="toolbar__spacer"></span>
+  <button type="button" class="btn btn--primary" id="t09-novo">+ Novo plano</button>
+</div>
+
+<div id="t09-lista" role="region" aria-label="Lista de planos funerários"></div>
+
+<section class="screen-foot">
+  <a class="chip" href="?tela=T02">Dashboard (T02)</a>
+  <a class="chip" href="?tela=T08">Clientes (T08)</a>
+  <a class="chip" href="?tela=T10">Contratos (T10)</a>
+  <a class="chip" href="?tela=T11">Pagamentos (T11)</a>
+</section>
+
+<script type="text/tela" id="t09-code">
+(function () {
+  'use strict';
+
+  var ENT = 'planos';
+  var lista = document.getElementById('t09-lista');
+  var busca = document.getElementById('t09-busca');
+  var termo = '';
+
+  if (!lista || !busca) return;
+  if (lista.getAttribute('data-init') === '1') return;
+  lista.setAttribute('data-init', '1');
+
+  /* ---------------- valor (máscara) ---------------- */
+  function parseValor(v) {
+    var s = String(v == null ? '' : v).replace(/[^\d.,]/g, '');
+    if (!s) return NaN;
+    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    return Number(s);
+  }
+  function valorCampo(el) {
+    var n = parseValor(el.value);
+    if (!isNaN(n)) {
+      el.value = n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+  }
+  function ligarMascaraValor(el) {
+    if (!el) return;
+    el.addEventListener('input', function () {
+      this.value = this.value.replace(/[^\d.,]/g, '');
+    });
+    el.addEventListener('blur', function () { valorCampo(this); });
+  }
+
+  /* ---------------- dados ---------------- */
+  function filtrar() {
+    var todos = db.list(ENT);
+    var t = termo.trim().toLowerCase();
+    if (!t) return todos;
+    return todos.filter(function (p) {
+      return [p.nome, p.descricao, p.servicosInclusos].some(function (v) {
+        return String(v == null ? '' : v).toLowerCase().indexOf(t) > -1;
+      });
+    });
+  }
+
+  var COLUNAS = [
+    { chave: 'nome', titulo: 'Plano' },
+    { chave: 'descricao', titulo: 'Descrição' },
+    { chave: 'valorMensal', titulo: 'Valor mensal', tipo: 'valor' },
+    { chave: 'servicosInclusos', titulo: 'Serviços inclusos' },
+    { chave: 'status', titulo: 'Status',
+      formatar: function (v, l) { return ui.badge(l.ativo === false ? 'Inativo' : 'Ativo'); } }
+  ];
+
+  function acoes(l) {
+    var h = '<button type="button" class="btn btn--sm btn--outline" data-acao="editar" data-id="' +
+      l.id + '">Editar</button>';
+    if (l.ativo === false) {
+      h += '<button type="button" class="btn btn--sm btn--primary" data-acao="reativar" data-id="' +
+        l.id + '">Reativar</button>';
+    } else {
+      h += '<button type="button" class="btn btn--sm btn--danger" data-acao="inativar" data-id="' +
+        l.id + '">Inativar</button>';
+    }
+    return h;
+  }
+
+  function render() {
+    lista.innerHTML = ui.renderTabela(COLUNAS, filtrar(), acoes, {
+      vazio: termo
+        ? 'Nenhum plano encontrado para "' + termo + '".'
+        : 'Nenhum plano cadastrado. Use "Novo plano" para começar.'
+    });
+  }
+
+  /* ---------------- formulário (modal) ---------------- */
+  function abrirForm(id) {
+    var atual = id ? db.get(ENT, id) : null;
+    var form = null;
+
+    var valorInicial = atual && atual.valorMensal != null
+      ? Number(atual.valorMensal).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : '';
+
+    var corpo =
+      '<form id="t09-form" novalidate autocomplete="off">' +
+        '<div class="field">' +
+          '<label class="label" for="t09-nome">Nome do plano <span class="req">*</span></label>' +
+          '<input class="input" type="text" id="t09-nome" name="nome" placeholder="Ex.: Plano Santa Luzia – Padrão" ' +
+          'value="' + ui.escapeHTML(atual && atual.nome ? atual.nome : '') + '">' +
+        '</div>' +
+        '<div class="field">' +
+          '<label class="label" for="t09-desc">Descrição <span class="req">*</span></label>' +
+          '<textarea class="textarea" id="t09-desc" name="descricao" placeholder="Resumo do que o plano oferece">' +
+          ui.escapeHTML(atual && atual.descricao ? atual.descricao : '') + '</textarea>' +
+        '</div>' +
+        '<div class="grid-2">' +
+          '<div class="field">' +
+            '<label class="label" for="t09-valor">Valor mensal (R$) <span class="req">*</span></label>' +
+            '<input class="input" type="text" inputmode="decimal" id="t09-valor" name="valorMensal" ' +
+            'placeholder="89,90" value="' + ui.escapeHTML(valorInicial) + '">' +
+          '</div>' +
+          '<div class="field">' +
+            '<label class="label" for="t09-serv">Serviços inclusos <span class="req">*</span></label>' +
+            '<input class="input" type="text" id="t09-serv" name="servicosInclusos" ' +
+            'placeholder="Transporte, velório, sepultamento" ' +
+            'value="' + ui.escapeHTML(atual && atual.servicosInclusos ? atual.servicosInclusos : '') + '">' +
+          '</div>' +
+        '</div>' +
+        '<p class="hint">Separe os serviços por vírgula. Eles alimentam os checkboxes de serviços do contrato (T10).</p>' +
+      '</form>';
+
+    function salvar() {
+      if (!form) return;
+      var r = ui.validarForm(form, {
+        nome: { obrigatorio: true, min: 3, mensagem: 'Informe o nome do plano (mín. 3 letras).' },
+        descricao: { obrigatorio: true, min: 5, mensagem: 'Descreva o plano (mín. 5 caracteres).' },
+        servicosInclusos: { obrigatorio: true, min: 3, mensagem: 'Informe ao menos um serviço incluso.' }
+      });
+      var ok = r.ok;
+      var inValor = form.querySelector('[name="valorMensal"]');
+      var n = parseValor(inValor.value);
+      if (inValor.value.trim() === '') {
+        if (ok) { ui.marcarErro(inValor, 'Valor mensal é obrigatório.'); inValor.focus(); }
+        ok = false;
+      } else if (isNaN(n) || n <= 0) {
+        if (ok) { ui.marcarErro(inValor, 'Informe um valor válido (ex.: 89,90).'); inValor.focus(); }
+        ok = false;
+      } else {
+        ui.limparErro(inValor);
+      }
+      if (!ok) { ui.toast('Corrija os campos destacados.', 'erro'); return; }
+
+      var dados = {
+        nome: form.querySelector('[name="nome"]').value.trim(),
+        descricao: form.querySelector('[name="descricao"]').value.trim(),
+        valorMensal: Math.round(n * 100) / 100,
+        servicosInclusos: form.querySelector('[name="servicosInclusos"]').value.trim()
+      };
+      if (atual) dados.id = atual.id;
+      db.save(ENT, dados);
+
+      ui.fecharModal();
+      ui.toast(atual ? 'Plano atualizado com sucesso.' : 'Plano cadastrado com sucesso.', 'sucesso');
+      render();
+    }
+
+    ui.abrirModal(atual ? 'Editar plano' : 'Novo plano', corpo, {
+      acoes: [
+        { rotulo: 'Cancelar', classe: 'btn--outline' },
+        { rotulo: 'Salvar', classe: 'btn--primary', fecha: false, aoClicar: salvar }
+      ],
+      aoAbrir: function (backdrop) {
+        form = backdrop.querySelector('form');
+        if (!form) return;
+        form.addEventListener('submit', function (e) { e.preventDefault(); salvar(); });
+        ligarMascaraValor(form.querySelector('[name="valorMensal"]'));
+        Array.prototype.forEach.call(form.querySelectorAll('[name]'), function (el) {
+          el.addEventListener('input', function () { ui.limparErro(this); });
+        });
+        var primeiro = form.querySelector('[name="nome"]');
+        if (primeiro) primeiro.focus();
+      }
+    });
+  }
+
+  /* ---------------- inativar (soft delete) / reativar ---------------- */
+  function inativar(id) {
+    var p = db.get(ENT, id);
+    if (!p) return;
+    ui.confirmar({
+      titulo: 'Inativar plano',
+      mensagem: 'Deseja inativar o plano "' + p.nome + '"? O registro NÃO será excluído: ficará com ' +
+        'status Inativo (exclusão lógica) e poderá ser reativado.',
+      rotuloOk: 'Inativar',
+      aoConfirmar: function () {
+        db.inativar(ENT, id);
+        ui.toast('Plano inativado — registro mantido no banco.', 'aviso');
+        render();
+      }
+    });
+  }
+
+  function reativar(id) {
+    var p = db.get(ENT, id);
+    if (!p) return;
+    p.ativo = true;
+    db.save(ENT, p);
+    ui.toast('Plano reativado com sucesso.', 'sucesso');
+    render();
+  }
+
+  /* ---------------- eventos ---------------- */
+  function aoClicar(e) {
+    var btn = e.target.closest ? e.target.closest('[data-acao]') : null;
+    if (!btn || !lista.contains(btn)) return;
+    var id = Number(btn.getAttribute('data-id'));
+    var acao = btn.getAttribute('data-acao');
+    if (acao === 'editar') abrirForm(id);
+    else if (acao === 'inativar') inativar(id);
+    else if (acao === 'reativar') reativar(id);
+  }
+
+  function init() {
+    ui.estadoLoading(lista, 'Carregando planos…');
+    busca.addEventListener('input', function () { termo = this.value; render(); });
+    document.getElementById('t09-novo').addEventListener('click', function () { abrirForm(null); });
+    lista.addEventListener('click', aoClicar);
+    setTimeout(render, 150);
+  }
+
+  init();
+})();
+</script>
+<img class="tela-boot" alt="" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0"
+     src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+     onload="(function(){var s=document.getElementById('t09-code');if(!s||s.getAttribute('data-boot'))return;s.setAttribute('data-boot','1');new Function(s.textContent)();})()">
