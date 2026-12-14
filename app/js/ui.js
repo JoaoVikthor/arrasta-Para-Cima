@@ -297,6 +297,8 @@
     modalEsc = function (e) { if (e.key === 'Escape') fecharModal(); };
     document.addEventListener('keydown', modalEsc);
 
+    /* purga qualquer backdrop em saída (abrir tem prioridade sobre fechar) */
+    Array.prototype.forEach.call(raiz.querySelectorAll('.modal-backdrop.is-closing'), function (el) { el.remove(); });
     raiz.appendChild(backdrop);
     requestAnimationFrame(function () { backdrop.classList.add('is-open'); });
     var primeiro = backdrop.querySelector('.modal__foot .btn');
@@ -307,8 +309,18 @@
 
   function fecharModal() {
     if (modalEsc) { document.removeEventListener('keydown', modalEsc); modalEsc = null; }
-    var atual = document.querySelector('.modal-backdrop');
-    if (atual) atual.remove();
+    var atual = document.querySelector('.modal-backdrop:not(.is-closing)');
+    if (!atual) return;
+    /* saída animada e interrompível (apple-design §3): reversível a qualquer
+       momento — um novo abrir purga este nó antes de montar o próximo */
+    atual.classList.remove('is-open');
+    atual.classList.add('is-closing');
+    var t = setTimeout(function () { atual.remove(); }, 400);
+    atual.addEventListener('transitionend', function (e) {
+      if (e.target !== atual || e.propertyName !== 'opacity') return;
+      clearTimeout(t);
+      atual.remove();
+    });
   }
 
   /* confirmar({titulo, mensagem, rotuloOk, aoConfirmar}) — modal destrutivo */

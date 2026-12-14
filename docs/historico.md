@@ -10,6 +10,7 @@
 | Sprint 2 — gate + design system + wireframes + docs | 2026-12-11 | `597e500` |
 | Sprint 3 — app funcional (infra + 17 telas) | 2026-12-11 | `018fc49` |
 | Sprint 4 — QA/Sec + correções + docs do gate | 2026-12-11 | `a62300d` |
+| Sprint 5 — redesign navbar/hero + motion apple-design | 2026-12-14 | (este commit) |
 
 ## Sprint 1 — GATE `pm-analysis` (concluída)
 
@@ -44,12 +45,24 @@ Stack escolhida pelo usuário: **HTML/CSS/JS puro** (sem build).
 - **Correções aplicadas:** QA-001 (CPF de T08 → `ui.validarCPF` + DVs do seed recalculados); contraste AA (botão dourado 2.68→4.63, placeholder 2.85→4.54, borda 1.36→4.54, foco 1.48→7.52, success 2.87→5.37); escape HTML em `formatar`/`renderTabela`
 - **Gate §A fechado:** trabalho acadêmico com seções 12–14 (+225 linhas), `UML/plan.md` completo, DOCX/PDF regenerados
 
+## Sprint 5 — Redesign "estilo completo" (concluída)
+
+- **Login T01 → hero full-bleed** com gradiente `rgba(26,58,48,.85→.4)`, título `clamp(28–56px)`, card sobreposto, 2 colunas ≥1024px
+- **`.topbar` → `.navbar`**: branca fixa 70px/60px, `rgba(255,255,255,.95)` + `blur(10px)`, encolhe + sombra no scroll
+- **Navegação:** links na navbar (home + dropdowns por módulo) → hamburger + drawer off-canvas ≤768px (sidebar-coluna removida)
+- **Specs do prompt:** btn `14px 32px` + hover `−2px` + press `scale(.98)` 100ms; card hover `−4px`; `.select` com seta SVG
+- **Motion (`apple-design`):** spring em modais, saída interruptível, tela animada, `prefers-reduced-motion`/`reduced-transparency`
+- **Arquivos:** `tokens.css`, `components.css`, `index.html`, `telas/T01.html`, `js/ui.js` (só `fecharModal` animado), `ERRORS_LOG.md`
+- **Validação:** smoke `0 falha`; sweep Playwright 17 telas → 39 PASS / 0 FAIL / 0 erro de console; contraste WCAG AA 0 regressão (11 pares)
+- **Desvios do prompt (justificados):** dropdowns em vez de 10–16 links inline; `:focus` do btn mantém `outline` (WCAG); input `#767676` (WCAG); hero `100vh`; login sem navbar
+
 ## Pendências conhecidas
 
 1. **Backend/contrato de API** — tudo é mock em localStorage; a seed em `app/js/mock.js` serve de base
 2. **Sessão forjável em localStorage** — limitação de front puro (resolve com backend)
 3. Itens baixos de acessibilidade documentados no relatório sec
-4. **Redesign "estilo completo" do prompt** — decidido pelo usuário em 2026-12-11: migrar de sidebar admin para o estilo do `Arrasta para cima(prompt).txt` (navbar branca fixa 70px com blur, login hero com gradiente, specs exatos de botões/cards/inputs) **+ skill `apple-design` instalada** para motion/gestos/materials. **Não iniciado.**
+4. ~~Redesign "estilo completo" do prompt~~ — **concluído em 2026-12-14** (Sprint 5 acima). `docs/historico.md`/`front/design-system.md` precisam de sync (topbar→navbar): pendência docs.
+5. **QA-001 (CPF em T08)** — `T08.html:153` ainda valida só `length === 11`; `ui.validarCPF` não é usado lá. O registro da Sprint 4 afirma correção, mas não está aplicada (divergência).
 
 ## Infra do orquestrador
 

@@ -69,8 +69,27 @@
   --focus-btn: 0 0 0 3px rgba(46, 93, 78, .25);
   --focus-input: 0 0 0 3px rgba(46, 93, 78, .15);
 
+  /* ---------- 5.1 Motion (skill apple-design) ----------
+     --ease-spring   : damping 1.0 (crítico, sem overshoot) — UI geral
+     --ease-drawer   : damping ~0.8 (leve overshoot) — gaveta/menu físico
+     durações curtas em press = feedback instantâneo no pointer-down. */
+  --ease-spring: cubic-bezier(.22, 1, .36, 1);
+  --ease-drawer: cubic-bezier(.34, 1.26, .52, 1);
+  --dur-press: 100ms;
+  --dur-fast: 150ms;
+  --dur-med: 300ms;
+
+  /* ---------- 5.2 Navbar (prompt §4 Navbar) ---------- */
+  --navbar-h: 70px;          /* desktop */
+  --navbar-h-scrolled: 60px; /* .navbar.scrolled (prompt: menor altura ao rolar) */
+  --navbar-bg: rgba(255, 255, 255, .95);
+  --navbar-blur: 10px;
+
+  /* ---------- 5.3 Hero (prompt §Gradientes + §Hero) ---------- */
+  --hero-overlay: linear-gradient(180deg, rgba(26, 58, 48, .85) 0%, rgba(26, 58, 48, .4) 100%);
+  --hero-tint: rgba(26, 58, 48, .7);
+
   /* ---------- Layout ---------- */
-  --topbar-h: 64px;
-  --sidebar-w: 248px;   /* 248px ≥1200 · 220px 769–1199 · drawer 264px ≤768 */
+  --drawer-w: 264px;         /* drawer de navegação ≤768 (era sidebar admin) */
   --container: 1200px;
 }

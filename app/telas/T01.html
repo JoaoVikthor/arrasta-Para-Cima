@@ -10,37 +10,46 @@
   <link rel="stylesheet" href="../css/components.css">
 </head>
 <body>
-  <!-- ============ T01 · Login (RF01, RNF01) — tela isolada (o roteador do index tem o próprio login) ============ -->
-  <div class="login-wrap">
-    <form class="card login-card" id="form-login" novalidate>
-      <div class="brand"><span class="brand__mark">AP</span><span>Arrasta Para Cima</span></div>
-
-      <p class="hint" style="display:flex;gap:8px;align-items:center;justify-content:center">
-        <span class="screen-tag">T01</span>
-        <span class="badge badge--info">Ambos</span>
-      </p>
-      <p class="hint">Funerária e Cemitério Particular Santa Luzia · Módulo Autenticação · <b>RF01</b> · RNF01</p>
-
-      <!-- erro genérico de credenciais (RNF01 — não revela qual campo falhou) -->
-      <div class="alert alert--error is-hidden" id="login-erro" role="alert" aria-live="assertive"></div>
-
-      <div class="field">
-        <label class="label" for="login-usuario">Login <span class="req">*</span></label>
-        <input class="input" type="text" id="login-usuario" name="login" placeholder="seu.login"
-               autocomplete="username">
+  <!-- ============ T01 · Login (RF01, RNF01) — hero com overlay (prompt §Hero) — tela isolada (o roteador do index tem o próprio login) ============ -->
+  <div class="login-hero">
+    <div class="hero__scene" aria-hidden="true"></div>
+    <div class="hero__overlay" aria-hidden="true"></div>
+    <div class="hero__inner">
+      <div class="hero__copy">
+        <h1 class="hero__title">Respeito e cuidado em cada detalhe</h1>
+        <p class="hero__sub">Funerária e Cemitério Particular Santa Luzia — atendimento, financeiro e gestão do cemitério em um só lugar.</p>
       </div>
 
-      <div class="field">
-        <label class="label" for="login-senha">Senha <span class="req">*</span></label>
-        <input class="input" type="password" id="login-senha" name="senha" placeholder="••••••"
-               autocomplete="current-password">
-      </div>
+      <form class="card login-card" id="form-login" novalidate>
+        <div class="brand"><span class="brand__mark">AP</span><span>Arrasta Para Cima</span></div>
 
-      <button class="btn btn--primary btn--block" type="submit" id="btn-entrar">Entrar</button>
+        <p class="hint" style="display:flex;gap:8px;align-items:center;justify-content:center">
+          <span class="screen-tag">T01</span>
+          <span class="badge badge--info">Ambos</span>
+        </p>
+        <p class="hint">Funerária e Cemitério Particular Santa Luzia · Módulo Autenticação · <b>RF01</b> · RNF01</p>
 
-      <p class="hint">Demonstração — Recepcionista: <b>joao.rec / 123456</b> · Coveiro: <b>carlos.cov / 123456</b></p>
-      <p class="hint"><a href="../index.html">Voltar para o app (index)</a></p>
-    </form>
+        <!-- erro genérico de credenciais (RNF01 — não revela qual campo falhou) -->
+        <div class="alert alert--error is-hidden" id="login-erro" role="alert" aria-live="assertive"></div>
+
+        <div class="field">
+          <label class="label" for="login-usuario">Login <span class="req">*</span></label>
+          <input class="input" type="text" id="login-usuario" name="login" placeholder="seu.login"
+                 autocomplete="username">
+        </div>
+
+        <div class="field">
+          <label class="label" for="login-senha">Senha <span class="req">*</span></label>
+          <input class="input" type="password" id="login-senha" name="senha" placeholder="••••••"
+                 autocomplete="current-password">
+        </div>
+
+        <button class="btn btn--primary btn--block" type="submit" id="btn-entrar">Entrar</button>
+
+        <p class="hint">Demonstração — Recepcionista: <b>joao.rec / 123456</b> · Coveiro: <b>carlos.cov / 123456</b></p>
+        <p class="hint"><a href="../index.html">Voltar para o app (index)</a></p>
+      </form>
+    </div>
   </div>
 
   <div id="toast-area"></div>

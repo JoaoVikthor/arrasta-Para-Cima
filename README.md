@@ -53,7 +53,7 @@ python3 -m http.server 8000   # na raiz do projeto
 | 2 | Design system, wireframes, protótipo, docs | **Concluída** (`597e500`) |
 | 3 | Implementação das 17 telas (mock/seed) | **Concluída** (`018fc49`) |
 | 4 | QA/Sec, matriz de testes, correções | **Concluída** (`a62300d`) — 60 PASS, RF 15/15, 0 crítico |
-| 5 | Redesign estilo prompt + skill `apple-design` | **Pendente** (decidido, não iniciado — ver `docs/historico.md`) |
+| 5 | Redesign estilo prompt + skill `apple-design` | **Concluída** (2026-12-14 — navbar 70px blur, hero login, motion; ver `docs/historico.md`) |
 
 ## Referências
 

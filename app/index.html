@@ -11,43 +11,55 @@
 </head>
 <body>
 
-  <!-- ============ T01 · Login (sem sidebar) ============ -->
-  <div class="login-wrap" id="view-login" hidden>
-    <form class="card login-card" id="form-login" novalidate>
-      <div class="brand"><span class="brand__mark">AP</span><span>Arrasta Para Cima</span></div>
-      <p class="hint">Funerária e Cemitério Particular Santa Luzia · RF01</p>
-
-      <div class="alert alert--error is-hidden" id="login-erro" role="alert"></div>
-
-      <div class="field">
-        <label class="label" for="login-usuario">Login <span class="req">*</span></label>
-        <input class="input" type="text" id="login-usuario" name="login" placeholder="seu.login"
-               autocomplete="username" required>
+  <!-- ============ T01 · Login — hero com overlay (prompt §Hero) ============ -->
+  <div class="login-hero" id="view-login" hidden>
+    <div class="hero__scene" aria-hidden="true"></div>
+    <div class="hero__overlay" aria-hidden="true"></div>
+    <div class="hero__inner">
+      <div class="hero__copy">
+        <h1 class="hero__title">Respeito e cuidado em cada detalhe</h1>
+        <p class="hero__sub">Funerária e Cemitério Particular Santa Luzia — atendimento, financeiro e gestão do cemitério em um só lugar.</p>
       </div>
 
-      <div class="field">
-        <label class="label" for="login-senha">Senha <span class="req">*</span></label>
-        <input class="input" type="password" id="login-senha" name="senha" placeholder="••••••"
-               autocomplete="current-password" required>
-      </div>
+      <form class="card login-card" id="form-login" novalidate>
+        <div class="brand"><span class="brand__mark">AP</span><span>Arrasta Para Cima</span></div>
+        <p class="hint">RF01 · Autenticação</p>
 
-      <button class="btn btn--primary btn--block" type="submit" id="btn-entrar">Entrar</button>
+        <div class="alert alert--error is-hidden" id="login-erro" role="alert"></div>
 
-      <p class="hint">Demonstração — Recepcionista: <b>joao.rec / 123456</b> · Coveiro: <b>carlos.cov / 123456</b></p>
-    </form>
+        <div class="field">
+          <label class="label" for="login-usuario">Login <span class="req">*</span></label>
+          <input class="input" type="text" id="login-usuario" name="login" placeholder="seu.login"
+                 autocomplete="username" required>
+        </div>
+
+        <div class="field">
+          <label class="label" for="login-senha">Senha <span class="req">*</span></label>
+          <input class="input" type="password" id="login-senha" name="senha" placeholder="••••••"
+                 autocomplete="current-password" required>
+        </div>
+
+        <button class="btn btn--primary btn--block" type="submit" id="btn-entrar">Entrar</button>
+
+        <p class="hint">Demonstração — Recepcionista: <b>joao.rec / 123456</b> · Coveiro: <b>carlos.cov / 123456</b></p>
+      </form>
+    </div>
   </div>
 
-  <!-- ============ App autenticado (topbar + sidebar + tela) ============ -->
+  <!-- ============ App autenticado (navbar fixa + drawer + tela) ============ -->
   <div id="view-app" hidden>
-    <header class="topbar">
-      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu" aria-expanded="false">&#9776;</button>
-      <a class="brand" href="#" id="brand-link"><span class="brand__mark">AP</span><span>Arrasta Para Cima</span></a>
-      <div class="topbar__user">
-        <span class="topbar__nome" id="topbar-nome"></span>
+    <header class="navbar" id="navbar">
+      <a class="navbar__logo" href="#" id="brand-link"><span class="brand__mark">AP</span><span>Arrasta Para Cima</span></a>
+      <nav class="navbar__links" id="navbar-links" aria-label="Navegação principal"></nav>
+      <div class="navbar__user">
+        <span class="navbar__nome" id="topbar-nome"></span>
         <span class="avatar" id="topbar-avatar" aria-hidden="true"></span>
         <span class="role" id="topbar-role"></span>
         <button type="button" class="btn btn--outline btn--sm" id="btn-sair">Sair</button>
       </div>
+      <button type="button" class="navbar__hamburger" id="menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
     </header>
 
     <div class="shell">
@@ -69,8 +81,9 @@
   <script src="js/ui.js"></script>
   <script>
   /* ==========================================================
-     Roteador — lê ?tela=Txx (ou #Txx), monta sidebar por perfil
-     e carrega telas/Txx.html via fetch (fallback inline em file://).
+     Roteador — lê ?tela=Txx (ou #Txx), monta navbar + drawer
+     por perfil e carrega telas/Txx.html via fetch (fallback
+     inline em file://).
      ========================================================== */
   (function () {
     'use strict';
@@ -99,6 +112,17 @@
     var MENU = {
       recepcionista: ['T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11'],
       coveiro: ['T12', 'T13', 'T14', 'T15', 'T16', 'T17']
+    };
+    /* Links diretos + grupos com dropdown na navbar (Sprint 5 — estilo prompt) */
+    var HOME = { recepcionista: 'T02', coveiro: 'T12' };
+    var GRUPOS = {
+      recepcionista: [
+        { rotulo: 'Atendimento', telas: ['T03', 'T04', 'T05', 'T06', 'T07'] },
+        { rotulo: 'Financeiro', telas: ['T08', 'T09', 'T10', 'T11'] }
+      ],
+      coveiro: [
+        { rotulo: 'Cemitério', telas: ['T13', 'T14', 'T15', 'T16', 'T17'] }
+      ]
     };
     var ROTULOS = {
       T02: 'Dashboard Recepção', T03: 'Registrar Óbito', T04: 'Velório', T05: 'Transporte',
@@ -164,7 +188,44 @@
       });
     }
 
+    /* ---------- navbar (links diretos + dropdowns por módulo) ---------- */
+    function montarNav(perfil, telaAtiva) {
+      var nav = document.getElementById('navbar-links');
+      if (!nav) return;
+      var home = HOME[perfil];
+      var html = '<a class="navbar__link' + (home === telaAtiva ? ' is-active' : '') + '" href="?tela=' + home + '"' +
+        (home === telaAtiva ? ' aria-current="page"' : '') + '>' + ui.escapeHTML(ROTULOS[home]) + '</a>';
+      (GRUPOS[perfil] || []).forEach(function (g) {
+        html += '<div class="navbar__item">' +
+          '<button type="button" class="navbar__link navbar__link--btn" aria-haspopup="true" aria-expanded="false">' +
+          ui.escapeHTML(g.rotulo) + '<span class="caret" aria-hidden="true"></span></button>' +
+          '<div class="navbar__dropdown">' +
+          g.telas.map(function (t) {
+            return '<a class="navbar__dd-link' + (t === telaAtiva ? ' is-active' : '') + '" href="?tela=' + t + '"' +
+              (t === telaAtiva ? ' aria-current="page"' : '') + '>' +
+              '<span aria-hidden="true">' + (ICONES[t] || '•') + '</span>' + ui.escapeHTML(ROTULOS[t]) + '</a>';
+          }).join('') +
+          '</div></div>';
+      });
+      nav.innerHTML = html;
+    }
+
+    function fecharDropdowns() {
+      document.querySelectorAll('.navbar__item.is-open').forEach(function (item) {
+        item.classList.remove('is-open');
+        var btn = item.querySelector('.navbar__link--btn');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
     /* ---------- carregamento da tela ---------- */
+    /* reentrada da tela: anima a partir do valor em tela (apple-design §3) */
+    function entrarMain() {
+      main.classList.remove('is-enter');
+      void main.offsetWidth;
+      main.classList.add('is-enter');
+    }
+
     function carregarTela(tela) {
       var meta = TELAS[tela];
       document.title = tela + ' · ' + meta.nome + ' — Arrasta Para Cima';
@@ -173,13 +234,15 @@
       /* file:// bloqueia fetch (CORS) → usa skeleton inline; http(s) → fetch real */
       if (window.location.protocol === 'file:') {
         main.innerHTML = skeletonHTML(tela);
+        entrarMain();
         return;
       }
       fetch('telas/' + tela + '.html', { cache: 'no-store' })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-        .then(function (html) { main.innerHTML = html; })
+        .then(function (html) { main.innerHTML = html; entrarMain(); })
         .catch(function () {
           main.innerHTML = skeletonHTML(tela);
+          entrarMain();
           ui.toast('Falha ao carregar ' + tela + '; exibindo estrutura padrão.', 'aviso');
         });
     }
@@ -203,6 +266,7 @@
       document.getElementById('topbar-avatar').textContent = ui.iniciais(sessao.nome);
       document.getElementById('topbar-role').textContent = sessao.perfil === 'coveiro' ? 'Coveiro' : 'Recepcionista';
 
+      montarNav(sessao.perfil, tela);
       montarSidebar(sessao.perfil, tela);
       carregarTela(tela);
     }
@@ -253,7 +317,7 @@
       window.location.href = 'index.html?tela=' + alvo;
     });
 
-    /* ---------- topbar / drawer ---------- */
+    /* ---------- navbar / drawer ---------- */
     document.getElementById('btn-sair').addEventListener('click', function () {
       auth.logout();
       irPara('T01');
@@ -267,6 +331,7 @@
       var aberto = document.body.classList.toggle('nav-open');
       this.setAttribute('aria-expanded', aberto ? 'true' : 'false');
       document.getElementById('nav-scrim').hidden = !aberto;
+      if (aberto) fecharDropdowns();
     });
     document.getElementById('nav-scrim').addEventListener('click', function () {
       document.body.classList.remove('nav-open');
@@ -281,6 +346,39 @@
         document.getElementById('nav-scrim').hidden = true;
       }
     });
+
+    /* ---------- dropdowns da navbar (desktop/tablet) ---------- */
+    document.getElementById('navbar-links').addEventListener('click', function (e) {
+      var btn = e.target.closest('.navbar__link--btn');
+      if (!btn) return;
+      var item = btn.parentElement;
+      var jaAberto = item.classList.contains('is-open');
+      fecharDropdowns();
+      if (!jaAberto) {
+        item.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#navbar-links')) fecharDropdowns();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') fecharDropdowns();
+    });
+
+    /* ---------- navbar .scrolled ao rolar (prompt §Navbar) ---------- */
+    (function () {
+      var navbar = document.getElementById('navbar');
+      var pendente = false;
+      window.addEventListener('scroll', function () {
+        if (pendente) return;
+        pendente = true;
+        requestAnimationFrame(function () {
+          navbar.classList.toggle('scrolled', window.scrollY > 8);
+          pendente = false;
+        });
+      }, { passive: true });
+    })();
 
     window.addEventListener('hashchange', router);
     window.addEventListener('popstate', router);
