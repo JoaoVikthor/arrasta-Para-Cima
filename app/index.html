@@ -6,6 +6,9 @@
   <meta name="description" content="Arrasta Para Cima — sistema administrativo da Funerária e Cemitério Particular Santa Luzia">
   <title>Arrasta Para Cima</title>
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/components.css">
 </head>
@@ -73,7 +76,7 @@
   <div id="modal-root"></div>
 
   <noscript>
-    <p style="padding:24px;font-family:sans-serif">Este aplicativo requer JavaScript habilitado.</p>
+    <p style="padding:24px;font-family:var(--font-body);background:var(--bg-alt);color:var(--text)">Este aplicativo requer JavaScript habilitado.</p>
   </noscript>
 
   <script src="js/mock.js"></script>
@@ -130,7 +133,31 @@
       T10: 'Contratos', T11: 'Pagamentos', T12: 'Menu do Coveiro', T13: 'Covas Disponíveis',
       T14: 'Entrada de Túmulo', T15: 'Pesquisar Túmulos', T16: 'Manutenção', T17: 'Exumação'
     };
-    var ICONES = { T02: '🏠', T03: '📋', T04: '🕯️', T05: '🚐', T06: '🪦', T07: '⚰️', T08: '👥', T09: '📄', T10: '🧾', T11: '💰', T12: '🌿', T13: '🕳️', T14: '🏛️', T15: '🔎', T16: '🔧', T17: '⏳' };
+    /* Ícones: SVG inline stroke (Heroicons-like) — MASTER proíbe emoji como ícone */
+    function ico(traco) {
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+        traco + '</svg>';
+    }
+    var ICONES = {
+      T02: ico('<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6.5h5V21"/>'),
+      T03: ico('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8a.8.8 0 0 1 .8-.8h4.4a.8.8 0 0 1 .8.8V4"/><path d="M9 10h6"/><path d="M9 14h6"/><path d="M9 18h4"/>'),
+      T04: ico('<path d="M12 3c3 3.2 4.5 5.8 4.5 8.5a4.5 4.5 0 0 1-9 0c0-1.6.6-3 1.8-4.3.2 1.4 1 2.3 2 2.6-.3-2.5.4-4.7.7-6.8z"/>'),
+      T05: ico('<path d="M3 16.5V7h11v9.5"/><path d="M14 10.5h3.8L21 14v2.5"/><circle cx="7" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/><path d="M9 17.5h6.5"/>'),
+      T06: ico('<path d="M6.5 21V10a5.5 5.5 0 0 1 11 0v11"/><path d="M4 21h16"/><path d="M12 8.5v6"/><path d="M9.5 11.5h5"/>'),
+      T07: ico('<path d="M9 3.5h6l4 5.5V19a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9z"/><path d="M12 11v6"/><path d="M9.5 14h5"/>'),
+      T08: ico('<circle cx="9" cy="8" r="3.2"/><path d="M3 20.5c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.7a3.2 3.2 0 0 1 0 5.6"/><path d="M17.5 14.6c2.1.9 3.5 3 3.5 5.9"/>'),
+      T09: ico('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12.5h6"/><path d="M9 16.5h6"/>'),
+      T10: ico('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6"/><path d="M9 12.5h6"/>'),
+      T11: ico('<rect x="3" y="6.5" width="18" height="11" rx="1.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5"/><path d="M17.5 9.5v5"/>'),
+      T12: ico('<path d="M5 19c0-8 6-13 14-13 0 8-5 13-13 13H5z"/><path d="M5 19c2.5-3.5 5.5-5.5 9-6.5"/>'),
+      T13: ico('<ellipse cx="12" cy="8.5" rx="7" ry="3"/><path d="M5 8.5v3.5c0 1.7 3.1 3 7 3s7-1.3 7-3V8.5"/><path d="M8 20.5h8"/>'),
+      T14: ico('<path d="M3 21h18"/><path d="M5 21V10.5L12 5l7 5.5V21"/><path d="M9.5 21v-6h5v6"/>'),
+      T15: ico('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/>'),
+      T16: ico('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M21.5 12h-2.6M5.1 12H2.5M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8M18.7 18.7l-1.8-1.8M7.1 7.1 5.3 5.3"/>'),
+      T17: ico('<path d="M6.5 3h11"/><path d="M6.5 21h11"/><path d="M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9"/><path d="M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/>')
+    };
+    var ICO_SAIR = ico('<path d="M9 5 4 10l5 5"/><path d="M4 10h10a6 6 0 0 1 0 12h-3"/>');
 
     var viewLogin = document.getElementById('view-login');
     var viewApp = document.getElementById('view-app');
@@ -177,7 +204,7 @@
           '<span>' + ROTULOS[t] + '</span></a>';
       });
       html += '<div class="sidebar__foot"><div class="sidebar__sep"></div>' +
-        '<a class="sidebar__link" href="#" id="link-sair"><span class="ico" aria-hidden="true">↩</span>' +
+        '<a class="sidebar__link" href="#" id="link-sair"><span class="ico" aria-hidden="true">' + ICO_SAIR + '</span>' +
         '<span>' + (perfil === 'coveiro' ? 'Encerrar sessão' : 'Sair da conta') + '</span></a></div>';
       sidebar.innerHTML = html;
 

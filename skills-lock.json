@@ -6,6 +6,13 @@
       "skillPath": "skills/apple-design/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "dc798091282c826f85948d65968ac75492e62b9d",
+      "computedHash": "587e5d39a5acee5fa6405752bf4defa79c277e6a56b7e3febc64c700b8d606f1",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     }
   },
   "version": 2

@@ -11,11 +11,13 @@
 <style>
   .tela-painel { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--sp-5); align-items: start; }
   .screen-foot__label { font-family: var(--font-title); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
-  @media (max-width: 768px) { .tela-painel, .tela-painel .grid-2 { grid-template-columns: minmax(0,1fr); } }
+  @media (pointer: coarse) { .screen-foot .chip { min-height: 44px; } }   /* alvo de toque ≥44px (MASTER) */
+  .tela-painel .table { min-width: 0; }   /* coluna lateral: tabela se adapta (sem cortar Ações) */
+  @media (max-width: 768px) { .tela-painel, .tela-painel .grid-2 { grid-template-columns: minmax(0,1fr); } .tela-painel .table { min-width: 640px; } }  /* toque: rolagem interna no .table-wrap */
 </style>
 
 <div class="alert alert--info">
-  <span aria-hidden="true">ℹ</span>
+  <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11.5v5"/><path d="M12 7.7v.1"/></svg></span>
   <span>Pré-condição: óbito já registrado (RF02). Selecione o óbito que origina este velório.</span>
 </div>
 

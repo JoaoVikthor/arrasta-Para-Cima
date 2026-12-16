@@ -1,48 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
 /* ============================================================
-   tokens.css — Arrasta Para Cima (Sprint 3a · front-ui)
-   Fonte da verdade: front/design-system.md (seções 1–5)
-   Uso: apenas variáveis; valores literais ficam nos componentes.
+   tokens.css — Arrasta Para Cima (Sprint 6 · front-ui)
+   Fonte da verdade: design-system/arrasta-para-cima/MASTER.md
+                     front/reference/corbel-style.md
+   REGRA DE OURO: os NOMES das variáveis NÃO mudam (17 telas +
+   app/js/*.js + testes os consomem) — mudam apenas os VALORES
+   (tema dark) e são ADICIONADOS aliases novos do MASTER.
    ============================================================ */
 
 :root {
-  /* ---------- 1.1 Cores núcleo ---------- */
-  --c-primary: #2E5D4E;
-  --c-primary-dark: #1A3A30;
-  --c-primary-light: #4A8B75;
-  --c-secondary: #C4973B;
-  --c-secondary-light: #E8D5A3;
-  --bg: #FFFFFF;
-  --bg-alt: #F5F5F0;
-  --bg-dark: #0D1F1A;
-  --text: #333333;
-  --text-muted: #666666;
-  --border: #DDDDDD;
+  color-scheme: dark;                 /* scrollbars/controles nativos no tema escuro */
+
+  /* ---------- 1.1 Cores núcleo (MASTER dark · marca = acento) ---------- */
+  --c-primary: #22C55E;               /* era #2E5D4E → accent verde (links/focus/CTA) */
+  --c-primary-dark: #16A34A;          /* era #1A3A30 → hover/verde escuro (5.5:1 s/ #0F172A) */
+  --c-primary-light: #4ADE80;         /* era #4A8B75 → verde claro (7.9:1 s/ #0F172A) */
+  --c-primary-soft: rgba(34, 197, 94, .12);  /* novo: tint suave p/ hover/ativo */
+  --c-secondary: #C4973B;             /* ouro funerária — 6.7:1 s/ #0F172A (AA ✓) */
+  --c-secondary-light: #E8D5A3;       /* tile claro (avatar) */
+  --c-secondary-hover: #E8B54A;       /* novo: hover do ouro (9.5:1 c/ tinta escura) */
+  --c-secondary-ink: #5C430D;         /* novo: texto s/ tile claro (6.4:1) */
+  --bg: #0F172A;                      /* era #FFFFFF → superfície base (MASTER Background) */
+  --bg-alt: #0B1524;                  /* era #F5F5F0 → página (sutilmente mais escura) */
+  --bg-dark: #070D16;                 /* era #0D1F1A → profundidade / cabeçalhos */
+  --text: #F8FAFC;                    /* era #333333 → foreground (MASTER) */
+  --text-muted: #94A3B8;              /* era #666666 → 7.1:1 s/ #0F172A */
+  --border: #334155;                  /* era #DDD → divisores sutis */
+  --border-strong: #64748B;           /* bordas visíveis — bump p/ ≥3:1 (SC 1.4.11): 3.29 s/ card, 3.74 s/ bg */
+  --border-control: #64748B;          /* novo → borda de input/botão (3.8:1 ≥ WCAG 1.4.11) */
 
   /* ---------- 1.2 Estados ---------- */
-  --danger: #C0392B;
-  --success: #177A47;   /* era #27AE60 (2.87:1) → 5.37:1 s/ #FFF (AA texto e componente) */
-  --warn: #C4973B;
-  --info: #4A8B75;
+  --danger: #EF4444;                  /* era #C0392B (MASTER Destructive) */
+  --danger-fg: #F87171;               /* novo: texto/botão de erro (5.7:1 s/ card) */
+  --success: #22C55E;                 /* era #177A47 */
+  --warn: #F59E0B;                    /* era #C4973B (libera o ouro p/ marca) */
+  --info: #38BDF8;                    /* era #4A8B75 */
 
-  /* Tintas de badge (fundo / texto / borda) */
-  --badge-ok-bg: #E4F3EA;   --badge-ok-fg: #1E7A45;   --badge-ok-bd: #B7E0C6;
-  --badge-warn-bg: #FBF2DE; --badge-warn-fg: #8A6516; --badge-warn-bd: #E8D5A3;
-  --badge-err-bg: #FBE9E7;  --badge-err-fg: #96281B;  --badge-err-bd: #EFC4BF;
-  --badge-info-bg: #E6F0EC; --badge-info-fg: #2E5D4E; --badge-info-bd: #C4DED5;
-  --badge-muted-bg: #EFEFEF; --badge-muted-fg: #555555; --badge-muted-bd: #DDDDDD;
+  /* Tintas de badge — padrão Corbel §5 dark:
+     fundo translúcido / texto saturado claro / borda translúcida */
+  --badge-ok-bg:    rgba(34, 197, 94, .14);    --badge-ok-fg:    #4ADE80;  --badge-ok-bd:    rgba(34, 197, 94, .35);
+  --badge-warn-bg:  rgba(245, 158, 11, .14);   --badge-warn-fg:  #FBBF24;  --badge-warn-bd:  rgba(245, 158, 11, .35);
+  --badge-err-bg:   rgba(239, 68, 68, .14);    --badge-err-fg:   #FCA5A5;  --badge-err-bd:   rgba(239, 68, 68, .35);
+  --badge-info-bg:  rgba(56, 189, 248, .14);   --badge-info-fg:  #7DD3FC;  --badge-info-bd:  rgba(56, 189, 248, .35);
+  --badge-muted-bg: rgba(148, 163, 184, .14);  --badge-muted-fg: #CBD5E1;  --badge-muted-bd: rgba(148, 163, 184, .35);
 
-  /* ---------- 2. Tipografia ---------- */
-  --font-title: 'Montserrat', 'Segoe UI', Arial, sans-serif;
-  --font-body: 'Open Sans', 'Segoe UI', Arial, sans-serif;
+  /* ---------- 1.3 Aliases MASTER (design system ui-ux-pro-max) ---------- */
+  --color-primary: #1E293B;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #334155;
+  --color-on-secondary: #FFFFFF;
+  --color-accent: #22C55E;
+  --color-on-accent: #0F172A;
+  --color-background: #0F172A;
+  --color-foreground: #F8FAFC;
+  --color-card: #1B2336;
+  --color-card-foreground: #F8FAFC;
+  --color-muted: #272F42;
+  --color-muted-foreground: #94A3B8;
+  /* --color-border (MASTER) removido na Sprint 6: alias sem uso (QA P-02) — bordas usam --border/--border-strong */
+  --color-destructive: #EF4444;
+  --color-on-destructive: #000000;
+  --color-ring: #FFFFFF;
+  --surface-glass: rgba(27, 35, 54, .96);      /* dropdown/overlay translúcido (Corbel §2) */
+
+  /* ---------- 2. Tipografia (MASTER: Fira Code + Fira Sans) ---------- */
+  --font-title: 'Fira Code', ui-monospace, monospace;
+  --font-body: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --fs-h1: 24px;
   --fs-h2: 20px;
   --fs-h3: 18px;
-  --fs-body: 16px;
+  --fs-body: 16px;                     /* corpo base 16px */
   --fs-sm: 14px;
   --fs-xs: 13px;
-  --fs-badge: 12px;
+  --fs-badge: 12px;                    /* texto pequeno mínimo 12px */
 
-  /* ---------- 3. Espaçamento (escala 4px) ---------- */
+  /* ---------- 3. Espaçamento (density 8: escala compacta 2/4/8/12/16/24/32) ---------- */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -52,44 +84,73 @@
   --sp-7: 48px;
   --sp-8: 64px;
 
+  /* aliases MASTER */
+  --space-xs: 2px;
+  --space-sm: 4px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+
   /* ---------- 4. Breakpoints (literais nas @media) ---------- */
   --bp-sm: 480px;
   --bp-md: 768px;
   --bp-lg: 1024px;
   --bp-xl: 1200px;
 
-  /* ---------- 5. Raio e sombra ---------- */
-  --r-sm: 4px;
-  --r-md: 6px;
-  --r-lg: 8px;
+  /* ---------- 5. Raio (Corbel: card ~14 / controle ~10 / pill 999) e sombra ---------- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
   --r-pill: 999px;
-  --sh-1: 0 2px 4px rgba(0, 0, 0, .08);
-  --sh-2: 0 4px 12px rgba(0, 0, 0, .08);
-  --sh-3: 0 8px 24px rgba(0, 0, 0, .12);
-  --focus-btn: 0 0 0 3px rgba(46, 93, 78, .25);
-  --focus-input: 0 0 0 3px rgba(46, 93, 78, .15);
 
-  /* ---------- 5.1 Motion (skill apple-design) ----------
-     --ease-spring   : damping 1.0 (crítico, sem overshoot) — UI geral
-     --ease-drawer   : damping ~0.8 (leve overshoot) — gaveta/menu físico
-     durações curtas em press = feedback instantâneo no pointer-down. */
+  /* sombras escuras: alpha alto + deslocamento grande (fundo #0F172A/#1B2336) */
+  --sh-1: 0 1px 2px rgba(0, 0, 0, .45);
+  --sh-2: 0 6px 16px rgba(0, 0, 0, .45);
+  --sh-3: 0 14px 34px rgba(0, 0, 0, .55);
+  --focus-btn: 0 0 0 3px rgba(34, 197, 94, .40);
+  --focus-input: 0 0 0 3px rgba(34, 197, 94, .30);
+
+  /* aliases MASTER (sombras p/ fundo escuro) */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .45);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 12px 24px rgba(0, 0, 0, .50);
+  --shadow-xl: 0 24px 48px rgba(0, 0, 0, .60);
+
+  /* ---------- 5.1 Motion (Corbel §1 + apple-design) ----------
+     --ease-expo  : entrada/saída rápida e assentada
+     --ease-back  : assentamento calmo, sem overshoot (= --ease-spring)
+     --ease-drawer: leve overshoot p/ gaveta física
+     micro 150–300ms · enter 400–900ms */
+  --ease-expo: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-back: cubic-bezier(.22, 1, .36, 1);
   --ease-spring: cubic-bezier(.22, 1, .36, 1);
   --ease-drawer: cubic-bezier(.34, 1.26, .52, 1);
   --dur-press: 100ms;
   --dur-fast: 150ms;
   --dur-med: 300ms;
+  --dur-exit: 200ms;
+  --dur-enter: 600ms;
 
-  /* ---------- 5.2 Navbar (prompt §4 Navbar) ---------- */
-  --navbar-h: 70px;          /* desktop */
-  --navbar-h-scrolled: 60px; /* .navbar.scrolled (prompt: menor altura ao rolar) */
-  --navbar-bg: rgba(255, 255, 255, .95);
+  /* ---------- 5.2 Navbar (prompt §4 Navbar · dark) ---------- */
+  --navbar-h: 70px;                    /* desktop */
+  --navbar-h-scrolled: 60px;           /* .navbar.scrolled */
+  --navbar-bg: rgba(11, 21, 36, .92);
   --navbar-blur: 10px;
 
-  /* ---------- 5.3 Hero (prompt §Gradientes + §Hero) ---------- */
-  --hero-overlay: linear-gradient(180deg, rgba(26, 58, 48, .85) 0%, rgba(26, 58, 48, .4) 100%);
-  --hero-tint: rgba(26, 58, 48, .7);
+  /* ---------- 5.3 Hero (prompt §Gradientes + §Hero · dark tech) ---------- */
+  --hero-scene:
+    radial-gradient(1200px 700px at 15% 0%, rgba(34, 197, 94, .26), transparent 60%),
+    radial-gradient(900px 600px at 90% 20%, rgba(196, 151, 59, .20), transparent 65%),
+    radial-gradient(700px 500px at 50% 110%, rgba(7, 13, 22, .9), transparent 70%),
+    linear-gradient(180deg, #0F172A 0%, #0B1524 45%, #070D16 100%);
+  --hero-overlay: linear-gradient(180deg, rgba(7, 13, 22, .80) 0%, rgba(7, 13, 22, .35) 100%);
+  --hero-tint: rgba(7, 13, 22, .7);
 
-  /* ---------- Layout ---------- */
-  --drawer-w: 264px;         /* drawer de navegação ≤768 (era sidebar admin) */
+  /* ---------- Misc ---------- */
+  --selection-bg: rgba(34, 197, 94, .35);       /* novo: ::selection */
+  --drawer-w: 264px;         /* drawer de navegação ≤768 */
   --container: 1200px;
 }

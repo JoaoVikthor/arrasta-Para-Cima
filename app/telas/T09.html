@@ -16,7 +16,7 @@
   #t09-lista .table thead { display: none; }
   #t09-lista .table tbody { display: block; }
   #t09-lista .table tbody tr {
-    display: block; background: var(--bg); border: 1px solid var(--border);
+    display: block; background: var(--color-card); border: 1px solid var(--border);
     border-radius: var(--r-lg); box-shadow: var(--sh-2);
     margin: 0 0 var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-2);
   }
@@ -38,6 +38,7 @@
   #t09-lista .table tbody td:nth-child(5)::before { content: 'Status'; }
   #t09-lista .table tbody td:nth-child(6)::before { content: 'Ações'; }
 }
+@media (pointer: coarse) { .screen-foot .chip { min-height: 44px; } }   /* alvo de toque ≥44px (MASTER) */
 </style>
 
 <div class="toolbar">

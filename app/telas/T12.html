@@ -21,25 +21,25 @@
   <div class="shortcut-grid">
 
     <a class="shortcut" href="?tela=T13">
-      <span class="shortcut__icon" aria-hidden="true">🕳️</span>
+      <span class="shortcut__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><ellipse cx="12" cy="8.5" rx="7" ry="3"/><path d="M5 8.5v3.5c0 1.7 3.1 3 7 3s7-1.3 7-3V8.5"/><path d="M8 20.5h8"/></svg></span>
       <h3 class="shortcut__title">Consultar Covas Disponíveis</h3>
       <p class="shortcut__desc">Filtros por quadra e lote, tabela de covas livres e reserva com confirmação (RF11).</p>
     </a>
 
     <a class="shortcut" href="?tela=T14">
-      <span class="shortcut__icon" aria-hidden="true">🏛️</span>
+      <span class="shortcut__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 21h18"/><path d="M5 21V10.5L12 5l7 5.5V21"/><path d="M9.5 21v-6h5v6"/></svg></span>
       <h3 class="shortcut__title">Registrar Entrada de Túmulo</h3>
       <p class="shortcut__desc">Código de localização, data de entrada, status e vínculo óbito + cova (RF12).</p>
     </a>
 
     <a class="shortcut" href="?tela=T15">
-      <span class="shortcut__icon" aria-hidden="true">🔎</span>
+      <span class="shortcut__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></span>
       <h3 class="shortcut__title">Pesquisar Túmulos</h3>
       <p class="shortcut__desc">Busca por nome do falecido ou código de localização, com detalhes (RF13).</p>
     </a>
 
     <div class="shortcut">
-      <span class="shortcut__icon" aria-hidden="true">🔧</span>
+      <span class="shortcut__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M21.5 12h-2.6M5.1 12H2.5M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8M18.7 18.7l-1.8-1.8M7.1 7.1 5.3 5.3"/></svg></span>
       <h3 class="shortcut__title">Manutenção e Exumação</h3>
       <p class="shortcut__desc">Registrar manutenção do túmulo (RF14) ou agendar exumação com verificação de elegibilidade (RF15).</p>
       <div class="form-actions">
@@ -72,11 +72,11 @@
 </nav>
 
 <style>
-  .screen-foot__label{font-family:var(--font-title);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
-  .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:14px;margin:0}
+  .screen-foot__label{font-family:var(--font-title);font-size:var(--fs-badge);text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+  .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-2) var(--sp-4);font-size:var(--fs-sm);margin:0}
   .kv dt{color:var(--text-muted)}
-  .kv dd{margin:0;font-family:var(--font-title);font-weight:600;font-size:14px;color:var(--c-primary-dark)}
-  .shortcut .form-actions{margin-top:14px}
+  .kv dd{margin:0;font-family:var(--font-title);font-weight:600;font-size:var(--fs-sm);color:var(--text)}
+  .shortcut .form-actions{margin-top:var(--sp-4)}
   @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
 </style>
 

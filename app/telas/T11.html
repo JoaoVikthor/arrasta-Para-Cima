@@ -11,7 +11,7 @@
 <style>
 /* T11 · resumo de situação */
 #t11-resumo { margin-bottom: var(--sp-5); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-#t11-resumo .stat__v--valor { font-size: 20px; }
+#t11-resumo .stat__v--valor { font-size: var(--fs-h2); }
 
 /* T11 · tabela empilha em card ≤768px (RNF04) */
 @media (max-width: 768px) {
@@ -20,7 +20,7 @@
   #t11-lista .table thead { display: none; }
   #t11-lista .table tbody { display: block; }
   #t11-lista .table tbody tr {
-    display: block; background: var(--bg); border: 1px solid var(--border);
+    display: block; background: var(--bg); border: 1px solid var(--border-strong);
     border-radius: var(--r-lg); box-shadow: var(--sh-2);
     margin: 0 0 var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-2);
   }
@@ -32,7 +32,7 @@
   }
   #t11-lista .table tbody tr td:last-child { border-bottom: 0; }
   #t11-lista .table tbody td::before {
-    flex: 0 0 auto; font-family: var(--font-title); font-size: 12px; font-weight: 600;
+    flex: 0 0 auto; font-family: var(--font-title); font-size: var(--fs-badge); font-weight: 600;
     letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted);
   }
   #t11-lista .table tbody td:nth-child(1)::before { content: 'Data'; }

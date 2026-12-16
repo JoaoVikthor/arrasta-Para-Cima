@@ -12,12 +12,12 @@
 /* T10 · checkboxes de serviços do plano */
 .t10-checks {
   display: flex; flex-direction: column; gap: var(--sp-2);
-  border: 1px solid var(--border); border-radius: var(--r-md);
-  background: var(--bg-alt); padding: var(--sp-3);
+  border: 1px solid var(--border-strong); border-radius: var(--r-md);
+  background: var(--bg); padding: var(--sp-3);   /* poço (regra Etapa A · item 3) */
 }
 .t10-checks label {
   display: flex; align-items: center; gap: var(--sp-2);
-  font-family: var(--font-body); font-size: 14px; cursor: pointer;
+  font-family: var(--font-body); font-size: var(--fs-sm); cursor: pointer;
 }
 .t10-checks input { width: 18px; height: 18px; accent-color: var(--c-primary); cursor: pointer; }
 .t10-checks--erro { border-color: var(--danger) !important; }
@@ -29,7 +29,7 @@
   #t10-lista .table thead { display: none; }
   #t10-lista .table tbody { display: block; }
   #t10-lista .table tbody tr {
-    display: block; background: var(--bg); border: 1px solid var(--border);
+    display: block; background: var(--bg); border: 1px solid var(--border-strong);
     border-radius: var(--r-lg); box-shadow: var(--sh-2);
     margin: 0 0 var(--sp-3); padding: var(--sp-1) var(--sp-4) var(--sp-2);
   }
@@ -41,7 +41,7 @@
   }
   #t10-lista .table tbody tr td:last-child { border-bottom: 0; }
   #t10-lista .table tbody td::before {
-    flex: 0 0 auto; font-family: var(--font-title); font-size: 12px; font-weight: 600;
+    flex: 0 0 auto; font-family: var(--font-title); font-size: var(--fs-badge); font-weight: 600;
     letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted);
   }
   #t10-lista .table tbody td:nth-child(1)::before { content: 'Nº do contrato'; }
