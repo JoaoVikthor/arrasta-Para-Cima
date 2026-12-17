@@ -1,71 +1,96 @@
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
 /* ============================================================
-   tokens.css — Arrasta Para Cima (Sprint 6 · front-ui)
+   tokens.css — Arrasta Para Cima (Sprint 7 · front-ui · tema claro glass)
    Fonte da verdade: design-system/arrasta-para-cima/MASTER.md
                      front/reference/corbel-style.md
+                     docs/analise-e-sprints.md (inventário de telas)
    REGRA DE OURO: os NOMES das variáveis NÃO mudam (17 telas +
    app/js/*.js + testes os consomem) — mudam apenas os VALORES
-   (tema dark) e são ADICIONADOS aliases novos do MASTER.
+   (tema dark → claro glass) e são ADICIONADOS tokens do spec.
+   CONTRASTE: todo par texto/fundo revalidado ≥4.5:1 (controles
+   ≥3:1) sobre a superfície EFETIVA (vidro rgba(255,255,255,.84)
+   sobre foto + overlay branco) → ver ERRORS_LOG [2026-12-17].
    ============================================================ */
 
 :root {
-  color-scheme: dark;                 /* scrollbars/controles nativos no tema escuro */
+  color-scheme: light;                 /* scrollbars/controles nativos no tema claro */
 
-  /* ---------- 1.1 Cores núcleo (MASTER dark · marca = acento) ---------- */
-  --c-primary: #22C55E;               /* era #2E5D4E → accent verde (links/focus/CTA) */
-  --c-primary-dark: #16A34A;          /* era #1A3A30 → hover/verde escuro (5.5:1 s/ #0F172A) */
-  --c-primary-light: #4ADE80;         /* era #4A8B75 → verde claro (7.9:1 s/ #0F172A) */
-  --c-primary-soft: rgba(34, 197, 94, .12);  /* novo: tint suave p/ hover/ativo */
-  --c-secondary: #C4973B;             /* ouro funerária — 6.7:1 s/ #0F172A (AA ✓) */
-  --c-secondary-light: #E8D5A3;       /* tile claro (avatar) */
-  --c-secondary-hover: #E8B54A;       /* novo: hover do ouro (9.5:1 c/ tinta escura) */
-  --c-secondary-ink: #5C430D;         /* novo: texto s/ tile claro (6.4:1) */
-  --bg: #0F172A;                      /* era #FFFFFF → superfície base (MASTER Background) */
-  --bg-alt: #0B1524;                  /* era #F5F5F0 → página (sutilmente mais escura) */
-  --bg-dark: #070D16;                 /* era #0D1F1A → profundidade / cabeçalhos */
-  --text: #F8FAFC;                    /* era #333333 → foreground (MASTER) */
-  --text-muted: #94A3B8;              /* era #666666 → 7.1:1 s/ #0F172A */
-  --border: #334155;                  /* era #DDD → divisores sutis */
-  --border-strong: #64748B;           /* bordas visíveis — bump p/ ≥3:1 (SC 1.4.11): 3.29 s/ card, 3.74 s/ bg */
-  --border-control: #64748B;          /* novo → borda de input/botão (3.8:1 ≥ WCAG 1.4.11) */
+  /* ---------- 1.1 Cores núcleo (tema claro · marca = verde + ouro) ---------- */
+  --c-primary: #2E5D4E;                /* verde paleta — links/foco/marca (7.5:1 s/ #FFF) */
+  --c-primary-dark: #23493F;           /* hover/verde escuro (9.6:1 s/ #FFF) */
+  --c-primary-light: #3A7D6E;          /* tinta verde p/ uso sobre claro (4.8:1 s/ #FFF) */
+  --c-primary-soft: rgba(46, 93, 78, .12);  /* tint suave p/ hover/ativo */
+  --c-secondary: #C4973B;              /* ouro funerária (paleta prompt) */
+  --c-secondary-light: #E8D5A3;        /* tile claro (avatar) */
+  --c-secondary-hover: #E8B54A;        /* hover do ouro (8.5:1 c/ tinta navy) */
+  --c-secondary-ink: #5C430D;          /* texto s/ tile claro (6.4:1) */
+  --bg: #FFFFFF;                       /* superfície base (poços/controles) */
+  --bg-alt: #F4F6F8;                   /* página / rodapé de modal */
+  --bg-dark: #E9EDF2;                  /* profundidade clara (cabeçalhos/disabled) */
+  --text: #182230;                     /* foreground (MASTER) */
+  --text-muted: #5D6674;               /* spec #7B8594 = 3.1:1 → corrigido p/ 4.7:1 (ver ERRORS_LOG) */
+  --border: #E2E7ED;                   /* divisores sutis */
+  --border-strong: #737D8B;            /* bordas visíveis — 3.38:1 s/ vidro pior caso (SC 1.4.11) */
+  --border-control: #6B7482;           /* borda de input/botão — 3.83:1 s/ vidro pior caso */
 
   /* ---------- 1.2 Estados ---------- */
-  --danger: #EF4444;                  /* era #C0392B (MASTER Destructive) */
-  --danger-fg: #F87171;               /* novo: texto/botão de erro (5.7:1 s/ card) */
-  --success: #22C55E;                 /* era #177A47 */
-  --warn: #F59E0B;                    /* era #C4973B (libera o ouro p/ marca) */
-  --info: #38BDF8;                    /* era #4A8B75 */
+  --danger: #6B242A;                   /* vinho (Destructive) — 11.0:1 s/ #FFF */
+  --danger-hover: #802B33;             /* hover da destrutiva (9.1:1 c/ texto branco) */
+  --danger-fg: #802B33;                /* texto/botão de erro (9.1:1 s/ #FFF) */
+  --success: #5B9A6E;                  /* verde status */
+  --warn: #D4A44D;                     /* âmbar status */
+  --info: #1A2E4C;                     /* navy status/informativo */
 
-  /* Tintas de badge — padrão Corbel §5 dark:
-     fundo translúcido / texto saturado claro / borda translúcida */
-  --badge-ok-bg:    rgba(34, 197, 94, .14);    --badge-ok-fg:    #4ADE80;  --badge-ok-bd:    rgba(34, 197, 94, .35);
-  --badge-warn-bg:  rgba(245, 158, 11, .14);   --badge-warn-fg:  #FBBF24;  --badge-warn-bd:  rgba(245, 158, 11, .35);
-  --badge-err-bg:   rgba(239, 68, 68, .14);    --badge-err-fg:   #FCA5A5;  --badge-err-bd:   rgba(239, 68, 68, .35);
-  --badge-info-bg:  rgba(56, 189, 248, .14);   --badge-info-fg:  #7DD3FC;  --badge-info-bd:  rgba(56, 189, 248, .35);
-  --badge-muted-bg: rgba(148, 163, 184, .14);  --badge-muted-fg: #CBD5E1;  --badge-muted-bd: rgba(148, 163, 184, .35);
+  /* Tintas de badge — tema claro: fundo sólido suave / texto saturado escuro / borda tintada */
+  --badge-ok-bg: #E8F3EB;     --badge-ok-fg: #2E6B45;     --badge-ok-bd: rgba(91, 154, 110, .45);
+  --badge-warn-bg: #FBF3E2;   --badge-warn-fg: #7A5A12;   --badge-warn-bd: rgba(212, 164, 77, .50);
+  --badge-err-bg: #FBEAEA;    --badge-err-fg: #6B242A;    --badge-err-bd: rgba(107, 36, 42, .35);
+  --badge-info-bg: #E9EEF5;   --badge-info-fg: #1A2E4C;   --badge-info-bd: rgba(26, 46, 76, .30);
+  --badge-muted-bg: #EFF1F4;  --badge-muted-fg: #4A5462;  --badge-muted-bd: rgba(74, 84, 98, .30);
 
   /* ---------- 1.3 Aliases MASTER (design system ui-ux-pro-max) ---------- */
-  --color-primary: #1E293B;
+  --color-primary: #142238;
   --color-on-primary: #FFFFFF;
-  --color-secondary: #334155;
-  --color-on-secondary: #FFFFFF;
-  --color-accent: #22C55E;
-  --color-on-accent: #0F172A;
-  --color-background: #0F172A;
-  --color-foreground: #F8FAFC;
-  --color-card: #1B2336;
-  --color-card-foreground: #F8FAFC;
-  --color-muted: #272F42;
-  --color-muted-foreground: #94A3B8;
-  /* --color-border (MASTER) removido na Sprint 6: alias sem uso (QA P-02) — bordas usam --border/--border-strong */
-  --color-destructive: #EF4444;
-  --color-on-destructive: #000000;
-  --color-ring: #FFFFFF;
-  --surface-glass: rgba(27, 35, 54, .96);      /* dropdown/overlay translúcido (Corbel §2) */
+  --color-secondary: #C4973B;
+  --color-on-secondary: #142238;
+  --color-accent: #C9A45C;
+  --color-on-accent: #FFFFFF;          /* texto s/ --c-primary verde (7.5:1) */
+  --color-background: #F4F6F8;
+  --color-foreground: #182230;
+  --color-card: rgba(255, 255, 255, .84);   /* card glass (mesmo material do spec) */
+  --color-card-foreground: #182230;
+  --color-muted: #EFF1F6;              /* hover/tint de superfície */
+  --color-muted-foreground: #5D6674;
+  --color-destructive: #6B242A;
+  --color-on-destructive: #FFFFFF;
+  --color-ring: rgba(46, 93, 78, .35);
+  --surface-glass: rgba(255, 255, 255, .84);   /* vidro padrão (dropdown/overlay/cards) */
 
-  /* ---------- 2. Tipografia (MASTER: Fira Code + Fira Sans) ---------- */
-  --font-title: 'Fira Code', ui-monospace, monospace;
-  --font-body: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* ---------- 1.4 Tokens NOVOS · spec tema claro glass (Sprint 7) ---------- */
+  --navy-primary: #142238;             /* ação primária / texto forte */
+  --navy-hover: #1E3252;               /* hover da primária */
+  --gold-accent: #C9A45C;              /* acento dourado (faixas/bordas/ativos) */
+  --gold-soft: #F3EAD6;                /* creme (cabeçalho de tabela/ativo) */
+  --text-primary: #182230;             /* texto forte */
+  --text-secondary: #5A6472;           /* texto secundário (4.9:1 s/ vidro pior caso) */
+  --surface-glass-strong: rgba(255, 255, 255, .94);  /* vidro opaco (navbar/modal) */
+  --surface-glass-border: rgba(255, 255, 255, .9);   /* aresta do vidro */
+  --backdrop-blur: blur(12px);         /* blur padrão das superfícies */
+  --shadow-card: 0 8px 24px rgba(20, 34, 56, .08);   /* sombra de card claro */
+  --radius-card: 14px;                 /* raio de card */
+  --radius-pill: 999px;                /* raio pill */
+
+  /* Status (pills/tonalidades suaves) */
+  --st-ok: #5B9A6E;        --st-ok-bg: #E8F3EB;
+  --st-gold: #D4A44D;      --st-gold-bg: #FBF3E2;
+  --st-orange: #D98C4E;    --st-orange-bg: #FBECE0;
+  --st-terra: #D87E5F;     --st-terra-bg: #FBE8E2;
+  --st-navy: #1A2E4C;
+
+  /* ---------- 2. Tipografia (MASTER: Playfair Display títulos + Inter UI) ---------- */
+  --font-title: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;  /* novos: controles/rótulos */
   --fs-h1: 24px;
   --fs-h2: 20px;
   --fs-h3: 18px;
@@ -105,18 +130,18 @@
   --r-lg: 14px;
   --r-pill: 999px;
 
-  /* sombras escuras: alpha alto + deslocamento grande (fundo #0F172A/#1B2336) */
-  --sh-1: 0 1px 2px rgba(0, 0, 0, .45);
-  --sh-2: 0 6px 16px rgba(0, 0, 0, .45);
-  --sh-3: 0 14px 34px rgba(0, 0, 0, .55);
-  --focus-btn: 0 0 0 3px rgba(34, 197, 94, .40);
-  --focus-input: 0 0 0 3px rgba(34, 197, 94, .30);
+  /* sombras claras: alpha baixo + matiz navy (fundo #FFF/#F4F6F8) */
+  --sh-1: 0 1px 2px rgba(20, 34, 56, .10);
+  --sh-2: 0 6px 16px rgba(20, 34, 56, .12);
+  --sh-3: 0 14px 34px rgba(20, 34, 56, .18);
+  --focus-btn: 0 0 0 3px rgba(20, 34, 56, .22);
+  --focus-input: 0 0 0 3px rgba(201, 164, 92, .45);   /* anel dourado (borda navy dá o 3:1) */
 
-  /* aliases MASTER (sombras p/ fundo escuro) */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .45);
-  --shadow-md: 0 4px 10px rgba(0, 0, 0, .45);
-  --shadow-lg: 0 12px 24px rgba(0, 0, 0, .50);
-  --shadow-xl: 0 24px 48px rgba(0, 0, 0, .60);
+  /* aliases MASTER (sombras p/ fundo claro) */
+  --shadow-sm: 0 1px 2px rgba(20, 34, 56, .10);
+  --shadow-md: 0 4px 10px rgba(20, 34, 56, .12);
+  --shadow-lg: 0 12px 24px rgba(20, 34, 56, .14);
+  --shadow-xl: 0 24px 48px rgba(20, 34, 56, .22);
 
   /* ---------- 5.1 Motion (Corbel §1 + apple-design) ----------
      --ease-expo  : entrada/saída rápida e assentada
@@ -134,23 +159,22 @@
   --dur-exit: 200ms;
   --dur-enter: 600ms;
 
-  /* ---------- 5.2 Navbar (prompt §4 Navbar · dark) ---------- */
+  /* ---------- 5.2 Navbar (prompt §4 Navbar · claro glass) ---------- */
   --navbar-h: 70px;                    /* desktop */
   --navbar-h-scrolled: 60px;           /* .navbar.scrolled */
-  --navbar-bg: rgba(11, 21, 36, .92);
-  --navbar-blur: 10px;
+  --navbar-bg: rgba(255, 255, 255, .94);
+  --navbar-blur: 12px;
 
-  /* ---------- 5.3 Hero (prompt §Gradientes + §Hero · dark tech) ---------- */
+  /* ---------- 5.3 Hero (login · paisagem + luz) ---------- */
   --hero-scene:
-    radial-gradient(1200px 700px at 15% 0%, rgba(34, 197, 94, .26), transparent 60%),
+    radial-gradient(1200px 700px at 15% 0%, rgba(46, 93, 78, .16), transparent 60%),
     radial-gradient(900px 600px at 90% 20%, rgba(196, 151, 59, .20), transparent 65%),
-    radial-gradient(700px 500px at 50% 110%, rgba(7, 13, 22, .9), transparent 70%),
-    linear-gradient(180deg, #0F172A 0%, #0B1524 45%, #070D16 100%);
-  --hero-overlay: linear-gradient(180deg, rgba(7, 13, 22, .80) 0%, rgba(7, 13, 22, .35) 100%);
-  --hero-tint: rgba(7, 13, 22, .7);
+    radial-gradient(700px 500px at 50% 110%, rgba(255, 255, 255, .35), transparent 70%);
+  --hero-overlay: linear-gradient(90deg, rgba(255, 255, 255, .78) 0%, rgba(255, 255, 255, .42) 48%, rgba(255, 255, 255, .12) 100%);
+  --hero-tint: rgba(255, 255, 255, .45);
 
   /* ---------- Misc ---------- */
-  --selection-bg: rgba(34, 197, 94, .35);       /* novo: ::selection */
+  --selection-bg: rgba(196, 151, 59, .40);       /* ::selection dourado */
   --drawer-w: 264px;         /* drawer de navegação ≤768 */
   --container: 1200px;
 }

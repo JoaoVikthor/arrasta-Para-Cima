@@ -1,78 +1,211 @@
-<!-- T16 · Registrar Manutenção · RF14 -->
-<section class="screen-head">
-  <span class="screen-tag">T16</span>
-  <div>
-    <h1>Registrar Manutenção</h1>
-    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF14</b> · RNF04</p>
+<!-- T16 · Ordens de Serviço — Manutenções · RF14 (refator visual Sprint 2 · glass claro) -->
+
+<nav class="breadcrumb" aria-label="Trilha de navegação">
+  <a href="?tela=T12">Painel Memorial</a>
+  <span class="breadcrumb__sep" aria-hidden="true">&gt;</span>
+  <span>Módulo Cemitério</span>
+  <span class="breadcrumb__sep" aria-hidden="true">&gt;</span>
+  <span aria-current="page">T16 • Ordens de Serviço — Manutenções</span>
+</nav>
+
+<section class="page-head">
+  <div class="page-head__main">
+    <h1 class="page-head__title">Ordens de Serviço — Manutenções</h1>
+    <div class="page-head__pills">
+      <span class="pill">T16 • Módulo Cemitério</span>
+      <span class="pill pill--navy">Perfil: Coveiro • RF14</span>
+    </div>
   </div>
-  <span class="screen-role badge badge--info">Coveiro</span>
+  <span class="page-clock"><time datetime="2026-12-16T09:40">16/12/2026 · 09:40</time></span>
+  <span class="page-status"><span class="dot" aria-hidden="true"></span>Setor: Quadra B • Conectado</span>
+  <div class="page-status__actions">
+    <a class="btn btn--secondary" href="?tela=T16" aria-current="page">Nova Manutenção (T16)</a>
+    <a class="btn btn--terra" href="?tela=T17">Agendar Exumação (T17)</a>
+  </div>
 </section>
 
 <div class="alert alert--info">
   O local da manutenção é um <b>túmulo registrado (RF13)</b>. Vindo de T15, o túmulo já vem pré-selecionado.
 </div>
 
-<form class="card" id="t16-form" novalidate>
-  <h2 class="card__title">Manutenção de túmulo / dependência</h2>
-  <p class="card__sub">Campos da entidade <b>Manutencao</b> (RF14).</p>
+<div class="os-layout">
+  <div class="os-main">
+    <section class="card">
+      <h2 class="card__title">Ordens de Serviço Ativas</h2>
+      <div class="tabs" role="group" aria-label="Filtro de ordens de serviço">
+        <button type="button" class="tab is-active" aria-current="true">Todas</button>
+        <button type="button" class="tab">Manutenções</button>
+        <button type="button" class="tab">Exumações</button>
+        <button type="button" class="tab">Concluídas</button>
+      </div>
+      <div id="t16-tabela">
+        <div class="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Carregando histórico…</span>
+        </div>
+      </div>
+    </section>
 
-  <div class="field">
-    <label class="label" for="t16-local">Local — túmulo (RF13) <span class="req">*</span></label>
-    <select class="select" id="t16-local" name="local" required>
-      <option value="">Selecione o túmulo</option>
-    </select>
+    <form class="card" id="t16-form" novalidate>
+      <h2 class="card__title">Manutenção de túmulo / dependência</h2>
+      <p class="card__sub">Campos da entidade <b>Manutencao</b> (RF14).</p>
+
+      <div class="field">
+        <label class="label" for="t16-local">Local — túmulo (RF13) <span class="req">*</span></label>
+        <select class="select" id="t16-local" name="local" required>
+          <option value="">Selecione o túmulo</option>
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="label" for="t16-data">Data <span class="req">*</span></label>
+          <input class="input" type="date" id="t16-data" name="data" required>
+        </div>
+        <div class="field">
+          <label class="label" for="t16-tipo">Tipo <span class="req">*</span></label>
+          <select class="select" id="t16-tipo" name="tipo" required>
+            <option value="">Selecione o tipo</option>
+            <option value="Limpeza geral">Limpeza geral</option>
+            <option value="Pintura">Pintura</option>
+            <option value="Reparo de jazigo">Reparo de jazigo</option>
+            <option value="Reparo de placa">Reparo de placa</option>
+            <option value="Reparo estrutural">Reparo estrutural</option>
+            <option value="Conservação">Conservação</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="t16-descricao">Descrição <span class="req">*</span></label>
+        <textarea class="textarea" id="t16-descricao" name="descricao" placeholder="O que foi feito, materiais, responsável técnico..." required></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">Salvar manutenção</button>
+        <button class="btn btn--outline" type="reset" id="t16-reset">Cancelar</button>
+      </div>
+    </form>
   </div>
 
-  <div class="grid-2">
-    <div class="field">
-      <label class="label" for="t16-data">Data <span class="req">*</span></label>
-      <input class="input" type="date" id="t16-data" name="data" required>
-    </div>
-    <div class="field">
-      <label class="label" for="t16-tipo">Tipo <span class="req">*</span></label>
-      <select class="select" id="t16-tipo" name="tipo" required>
-        <option value="">Selecione o tipo</option>
-        <option value="Limpeza geral">Limpeza geral</option>
-        <option value="Pintura">Pintura</option>
-        <option value="Reparo de jazigo">Reparo de jazigo</option>
-        <option value="Reparo de placa">Reparo de placa</option>
-        <option value="Reparo estrutural">Reparo estrutural</option>
-        <option value="Conservação">Conservação</option>
-      </select>
-    </div>
-  </div>
+  <aside class="os-side">
+    <section class="card">
+      <h2 class="card__title">Agendamentos de Hoje</h2>
 
-  <div class="field">
-    <label class="label" for="t16-descricao">Descrição <span class="req">*</span></label>
-    <textarea class="textarea" id="t16-descricao" name="descricao" placeholder="O que foi feito, materiais, responsável técnico..." required></textarea>
-  </div>
+      <div class="date-nav">
+        <button type="button" class="date-nav__btn" disabled aria-label="Dia anterior">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="date-nav__label">Quarta, 16 de Dezembro de 2026</span>
+        <button type="button" class="date-nav__btn" disabled aria-label="Próximo dia">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
 
-  <div class="form-actions">
-    <button class="btn btn--primary" type="submit">Salvar manutenção</button>
-    <button class="btn btn--outline" type="reset" id="t16-reset">Cancelar</button>
-  </div>
-</form>
+      <ul class="timeline">
+        <li class="timeline__item is-done">
+          <p class="timeline__title">08:00 · Reparo de jazigo</p>
+          <p class="timeline__meta">Quadra B, lote 12 · B-12-07</p>
+          <p class="timeline__body"><span class="badge badge--ok">CONCLUÍDA</span> Recomposição da laje finalizada pela equipe.</p>
+        </li>
+        <li class="timeline__item is-current">
+          <p class="timeline__title">10:30 · Limpeza geral</p>
+          <p class="timeline__meta">Quadra C, corredores · C-05-11</p>
+          <p class="timeline__body"><span class="badge badge--warn">EM EXECUÇÃO</span> Capina e limpeza em andamento.</p>
+        </li>
+        <li class="timeline__item">
+          <p class="timeline__title">14:00 · Exumação</p>
+          <p class="timeline__meta">Túmulo C-06-13 · Quadra C</p>
+          <p class="timeline__body"><span class="badge badge--terra">AGENDADA</span> Aguardando equipe e representante da família.</p>
+        </li>
+      </ul>
 
-<div class="card">
-  <h2 class="card__title">Manutenções registradas</h2>
-  <div id="t16-tabela">
-    <div class="loading">
-      <span class="spinner" aria-hidden="true"></span>
-      <span>Carregando histórico…</span>
-    </div>
-  </div>
+      <div class="elig">
+        <h3 class="elig__title">Elegibilidade de Exumação</h3>
+        <p class="elig__text">Só é agendada a exumação de túmulo com entrada registrada há <b>5 anos ou mais</b> — verificação automática ao salvar em T17 (<b>RF15</b>).</p>
+        <span class="pill">RF15 • mín. 5 anos</span>
+      </div>
+    </section>
+  </aside>
 </div>
 
-<nav class="screen-foot" aria-label="Navegação">
-  <span class="screen-foot__label">Navegação</span>
-  <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar túmulos</a>
-  <a class="chip" href="?tela=T17"><b>T17</b> Exumação</a>
+<section class="session-bar">
+  <span class="avatar" aria-hidden="true">CL</span>
+  <div class="session-bar__data">
+    <span class="session-bar__name">Carlos Andrade Lima</span>
+    <span class="session-bar__meta">carlos.cov · Coveiro · Setor Quadra B</span>
+  </div>
+  <div class="session-bar__pills">
+    <span class="pill">Módulo: Coveiro</span>
+    <span class="pill pill--navy">Acesso: T16</span>
+    <span class="pill pill--ok">Status: Sessão Ativa</span>
+  </div>
+  <div class="session-bar__actions">
+    <button type="button" class="btn btn--danger btn--sm" onclick="var b=document.getElementById('btn-sair');if(b)b.click()">Encerrar sessão</button>
+  </div>
+</section>
+
+<nav class="screen-foot" aria-label="Navegação rápida">
+  <span class="screen-foot__label">Navegação rápida</span>
   <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
+  <a class="chip" href="?tela=T13"><b>T13</b> Covas Disponíveis</a>
+  <a class="chip" href="?tela=T14"><b>T14</b> Entrada de Túmulo</a>
+  <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar Túmulos</a>
+  <a class="chip" href="?tela=T16" aria-current="page"><b>T16</b> Manutenção</a>
+  <a class="chip" href="?tela=T17"><b>T17</b> Exumação</a>
 </nav>
 
 <style>
   .screen-foot__label{font-family:var(--font-title);font-size:var(--fs-badge);text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
   @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
+
+  /* ---- page-head: bloco do título cresce; relógio/status/ações à direita ---- */
+  .page-head__main{flex:1 1 auto;min-width:0}
+  .page-head__pills{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+  .page-head .page-status{margin-left:0}
+  .page-head .page-status__actions{margin-left:0;flex-wrap:wrap}
+  .page-status__actions .btn[aria-current="page"]{box-shadow:0 0 0 3px rgba(201,164,92,.45)}   /* ativo = anel dourado */
+
+  /* ---- ação T17 (terracota) — variação local, tokens --st-terra* ----
+     navy s/ terra = 5.37:1 · hover terra claro #E09A7D = 6.9:1 (AA) */
+  .btn--terra{background:var(--st-terra);color:var(--navy-primary);border-color:var(--st-terra)}
+  .btn--terra:hover{background:#E09A7D;border-color:#E09A7D;opacity:1}
+
+  /* ---- badge terracota (AGENDADA): #A34E31 s/ #FBE8E2 = 4.81:1 ---- */
+  .badge--terra{background:var(--st-terra-bg);color:#A34E31;border-color:rgba(216,126,95,.55)}
+
+  /* ---- layout 2 colunas: conteúdo | agendamentos (empilha ≤1024) ---- */
+  .os-layout{display:grid;grid-template-columns:1fr 320px;gap:var(--sp-5);align-items:start}
+  .os-main,.os-side{min-width:0}
+
+  /* ---- navegador de data (visual; setas desabilitadas sem handler) ---- */
+  .date-nav{display:flex;align-items:center;gap:var(--sp-2);background:rgba(255,255,255,.85);border:1px solid var(--border);border-radius:var(--r-md);padding:6px 8px;margin-bottom:var(--sp-4)}
+  .date-nav__label{flex:1;text-align:center;font-family:var(--font-ui);font-size:13px;font-weight:700;color:var(--text)}
+  .date-nav__btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid var(--border-control);border-radius:var(--r-pill);background:rgba(255,255,255,.92);color:var(--navy-primary);transition:background var(--dur-fast) ease,border-color var(--dur-fast) ease}
+  .date-nav__btn:hover:not(:disabled){background:var(--gold-soft);border-color:var(--gold-accent)}
+  .date-nav__btn:disabled{opacity:.55;color:var(--text-muted)}
+
+  /* ---- bloco destacado: Elegibilidade de Exumação ---- */
+  .elig{margin-top:var(--sp-4);padding:14px 16px;background:var(--gold-soft);border:1px solid var(--gold-accent);border-left:4px solid var(--st-terra);border-radius:var(--r-md)}
+  .elig__title{font-family:var(--font-title);font-size:15px;font-weight:600;color:var(--text);margin:0 0 6px}
+  .elig__text{font-size:13px;line-height:1.5;color:var(--text-secondary);margin:0 0 10px}
+  .elig__text b{color:var(--text)}
+
+  /* ---- session-bar: pílulas à direita, ação ao lado ---- */
+  .session-bar__pills{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-left:auto}
+  .session-bar .session-bar__actions{margin-left:0}
+
+  /* ---- rodapé: tela atual destacada ---- */
+  .screen-foot .chip[aria-current="page"]{background:var(--gold-soft);border-color:var(--gold-accent)}
+
+  @media (max-width:1024px){
+    .os-layout{grid-template-columns:1fr}
+  }
+  @media (max-width:480px){
+    .page-status__actions{width:100%}
+    .page-status__actions .btn{flex:1 1 100%}
+    .session-bar__pills{margin-left:0;width:100%}
+  }
 </style>
 
 <script type="text/x-tela" id="apc-codigo-t16">

@@ -1,31 +1,71 @@
 <!-- T15 · Pesquisar Registro de Túmulos · RF13 -->
-<section class="screen-head">
-  <span class="screen-tag">T15</span>
-  <div>
-    <h1>Pesquisar Registro de Túmulos</h1>
-    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF13</b> · RNF04</p>
-  </div>
-  <span class="screen-role badge badge--info">Coveiro</span>
-</section>
+<nav class="breadcrumb" aria-label="Trilha de navegação">
+  <a href="?tela=T02">Painel Memorial</a>
+  <span class="breadcrumb__sep" aria-hidden="true">›</span>
+  <a href="?tela=T12">Módulo Cemitério</a>
+  <span class="breadcrumb__sep" aria-hidden="true">›</span>
+  <span aria-current="page">T15 • Pesquisa de Túmulos</span>
+</nav>
 
-<form class="toolbar" id="t15-busca" role="search">
-  <div class="search">
-    <label class="label" for="t15-q">Buscar por nome do óbito ou código de localização</label>
-    <input class="input" type="search" id="t15-q" name="q" placeholder="Ex.: Sebastião, A-01-01, Quadra B">
+<header class="page-head">
+  <div class="page-head__intro">
+    <h1 class="page-head__title">Pesquisar Registro de Túmulos</h1>
+    <div class="page-head__pills">
+      <span class="pill">T15 • Módulo Cemitério</span>
+      <span class="pill pill--navy">Perfil: Coveiro • RF13</span>
+    </div>
   </div>
-  <div class="form-actions">
-    <button class="btn btn--primary" type="submit">Pesquisar</button>
-    <button class="btn btn--outline" type="button" id="t15-limpar">Limpar</button>
+  <time class="page-clock" id="t15-relogio">--:--:--</time>
+  <span class="page-status"><span class="dot" aria-hidden="true"></span>Setor: Quadra B • Conectado</span>
+</header>
+
+<form class="toolbar card t15-filtros" id="t15-busca" role="search">
+  <div class="t15-filtros__linha">
+    <div class="search t15-filtros__busca">
+      <label class="label" for="t15-q">Buscar por nome do óbito ou código de localização</label>
+      <input class="input" type="search" id="t15-q" name="q" placeholder="Ex.: Sebastião, A-01-01, Quadra B">
+    </div>
+    <div class="form-actions t15-filtros__acoes">
+      <button class="btn btn--primary" type="submit">Buscar</button>
+      <button class="btn btn--outline" type="button" id="t15-limpar">Limpar</button>
+    </div>
   </div>
+
+  <details class="t15-filtros__avancado" open>
+    <summary class="btn btn--outline t15-filtros__toggle">Filtros Avançados</summary>
+    <div class="t15-filtros__campos">
+      <div class="field t15-filtros__campo">
+        <label class="label" for="t15-quadra">Filtrar por Quadra</label>
+        <select class="select" id="t15-quadra" name="quadra">
+          <option value="">Todas as quadras</option>
+          <option value="A">Quadra A</option>
+          <option value="B">Quadra B</option>
+          <option value="C">Quadra C</option>
+        </select>
+      </div>
+      <div class="field t15-filtros__campo">
+        <label class="label" for="t15-data">Data do Óbito / Entrada</label>
+        <input class="input" type="date" id="t15-data" name="data">
+      </div>
+    </div>
+  </details>
 </form>
 
 <div class="panel-grid">
-  <div>
-    <p class="hint" id="t15-contagem" aria-live="polite">Digite um nome ou código e pesquise.</p>
+  <div class="card tabela-card">
+    <h2 class="card__title">Túmulos cadastrados</h2>
     <div id="t15-resultados">
       <div class="loading">
         <span class="spinner" aria-hidden="true"></span>
         <span>Carregando registros…</span>
+      </div>
+    </div>
+    <div class="tabela-rodape">
+      <p class="hint" id="t15-contagem" aria-live="polite">Digite um nome ou código e pesquise.</p>
+      <div class="pager" role="navigation" aria-label="Paginação">
+        <button class="pager__btn" type="button" disabled aria-label="Página anterior">‹</button>
+        <button class="pager__btn is-active" type="button" aria-current="page">1</button>
+        <button class="pager__btn" type="button" disabled aria-label="Próxima página">›</button>
       </div>
     </div>
   </div>
@@ -36,15 +76,33 @@
   </div>
 </div>
 
+<section class="session-bar" aria-label="Sessão ativa">
+  <span class="avatar" aria-hidden="true">CL</span>
+  <div class="session-bar__data">
+    <span class="session-bar__name">Carlos Andrade Lima</span>
+    <span class="session-bar__meta">Coveiro · Setor: Quadra B</span>
+  </div>
+  <div class="session-bar__actions">
+    <span class="pill">Módulo: Coveiro</span>
+    <span class="pill pill--navy">Acesso: T15</span>
+    <span class="pill pill--ok">Status: Sessão Ativa</span>
+  </div>
+</section>
+
 <nav class="screen-foot" aria-label="Navegação">
-  <span class="screen-foot__label">Navegação</span>
+  <span class="screen-foot__label">Navegação rápida</span>
   <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
   <a class="chip" href="?tela=T13"><b>T13</b> Covas disponíveis</a>
   <a class="chip" href="?tela=T14"><b>T14</b> Entrada de túmulo</a>
+  <a class="chip" href="?tela=T15" aria-current="page"><b>T15</b> Pesquisar túmulos</a>
+  <a class="chip" href="?tela=T16"><b>T16</b> Manutenção</a>
+  <a class="chip" href="?tela=T17"><b>T17</b> Exumação</a>
 </nav>
 
 <style>
   .screen-foot__label{font-family:var(--font-title);font-size:var(--fs-badge);text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+  /* QA Sprint 4: pills da session-bar quebram linha em viewport estreito (evita overflow-X em 375) */
+  .session-bar__actions{flex-wrap:wrap}
   .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-2) var(--sp-4);font-size:var(--fs-sm);margin:0}
   .kv dt{color:var(--text-muted)}
   .kv dd{margin:0;font-family:var(--font-title);font-weight:600;font-size:var(--fs-sm);color:var(--text)}
@@ -56,6 +114,30 @@
     .panel-grid{grid-template-columns:minmax(0,1.4fr) minmax(300px,.8fr);align-items:start}
   }
   @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}.panel-grid{gap:var(--sp-4)}}
+
+  /* ---------- T15 · redesign glass claro (Sprint 7) ---------- */
+  /* cabeçalho: título serifado + pills + relógio + status */
+  .page-head__intro{display:flex;flex-direction:column;gap:var(--sp-2);flex:1 1 260px;min-width:0}
+  .page-head__pills{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+  .page-clock{white-space:nowrap}
+
+  /* card de filtros: busca ampla + ações + avançados (details nativo, sem JS) */
+  .t15-filtros{flex-direction:column;align-items:stretch;gap:var(--sp-3)}
+  .t15-filtros__linha{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--sp-3);width:100%}
+  .t15-filtros .search{flex:1 1 320px;max-width:none}    /* retira o cap de 360px da toolbar */
+  .t15-filtros__avancado{width:100%;border-top:1px dashed var(--border);padding-top:var(--sp-3)}
+  .t15-filtros__toggle{list-style:none;cursor:pointer}
+  .t15-filtros__toggle::-webkit-details-marker{display:none}
+  .t15-filtros__toggle::marker{content:''}
+  .t15-filtros__campos{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-top:var(--sp-3)}
+  .t15-filtros__campo{flex:1 1 220px;min-width:0;margin-bottom:0}
+
+  /* card da tabela: moldura única (table-wrap vira só a área de scroll) */
+  .tabela-card .table-wrap{border:none;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .tabela-card .empty,.tabela-card .loading{background:rgba(255,255,255,.6);box-shadow:none}
+  .tabela-rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--border)}
+  .tabela-rodape .hint{margin:0}
+  .tabela-rodape .pager{margin-top:0}
 </style>
 
 <script type="text/x-tela" id="apc-codigo-t15">
@@ -201,3 +283,5 @@
 })();
 </script>
 <details open hidden ontoggle="(function(){var c=document.getElementById('apc-codigo-t15');if(window.__apcT15===c)return;window.__apcT15=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>
+<!-- relógio do .page-clock: mesmo mecanismo do injetor acima (nenhum <script> novo) -->
+<details open hidden ontoggle="(function(){if(window.__apcT15R)clearInterval(window.__apcT15R);var el=document.getElementById('t15-relogio');if(!el)return;function tick(){if(!el.isConnected){clearInterval(window.__apcT15R);return;}el.textContent=new Date().toLocaleTimeString('pt-BR');}tick();window.__apcT15R=setInterval(tick,1000);})()"></details>

@@ -12,6 +12,8 @@
 /* T11 · resumo de situação */
 #t11-resumo { margin-bottom: var(--sp-5); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 #t11-resumo .stat__v--valor { font-size: var(--fs-h2); }
+/* QA Sprint 4: em 375 a coluna de 150px não comporta a pill "R$ ..." (overflow-X) → 1 coluna ≤480 */
+@media (max-width: 480px) { #t11-resumo { grid-template-columns: minmax(0, 1fr); } }
 
 /* T11 · tabela empilha em card ≤768px (RNF04) */
 @media (max-width: 768px) {

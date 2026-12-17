@@ -1,15 +1,94 @@
-<!-- T17 · Registrar Exumação · RF15 -->
-<section class="screen-head">
-  <span class="screen-tag">T17</span>
-  <div>
-    <h1>Registrar Exumação</h1>
-    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF15</b> · RNF04</p>
-  </div>
-  <span class="screen-role badge badge--info">Coveiro</span>
-</section>
+<!-- T17 · Ordens de Serviço — Exumações (Registrar Exumação) · RF15 -->
 
-<div class="alert alert--warn">
-  Antes de agendar, o sistema verifica a <b>elegibilidade</b> do túmulo (RF15): entrada registrada há <b>5 anos ou mais</b>. Não elegível → registro bloqueado.
+<nav class="breadcrumb" aria-label="Trilha de navegação">
+  <a href="?tela=T12">Painel Memorial</a>
+  <span class="breadcrumb__sep" aria-hidden="true">›</span>
+  <a href="?tela=T12">Módulo Cemitério</a>
+  <span class="breadcrumb__sep" aria-hidden="true">›</span>
+  <span aria-current="page">T17 • Ordens de Serviço — Exumações</span>
+</nav>
+
+<header class="page-head">
+  <div class="page-head__intro">
+    <h1 class="page-head__title">Ordens de Serviço — Exumações</h1>
+    <div class="t17-tags">
+      <span class="pill">T17 • Módulo Cemitério</span>
+      <span class="pill pill--navy">Perfil: Coveiro • RF15</span>
+    </div>
+  </div>
+  <span class="page-clock" id="t17-clock">--:--</span>
+  <span class="page-status"><span class="dot" aria-hidden="true"></span>Setor: Quadra B • Conectado</span>
+  <div class="page-status__actions">
+    <a class="btn btn--sm btn--secondary" href="?tela=T16">Nova Manutenção (T16)</a>
+    <a class="btn btn--sm btn--terra" href="?tela=T17" aria-current="page">Agendar Exumação (T17)</a>
+  </div>
+</header>
+
+<div class="t17-grid">
+  <!-- Esquerda — Ordens de Serviço Ativas -->
+  <section class="card">
+    <h2 class="card__title">Ordens de Serviço Ativas</h2>
+    <p class="card__sub">Ordens do módulo cemitério — exumações registradas (RF15).</p>
+    <div class="tabs" role="group" aria-label="Filtrar ordens de serviço">
+      <button class="tab is-active" type="button" aria-pressed="true">Todas</button>
+      <button class="tab" type="button" aria-pressed="false">Manutenções</button>
+      <button class="tab" type="button" aria-pressed="false">Exumações</button>
+      <button class="tab" type="button" aria-pressed="false">Concluídas</button>
+    </div>
+    <div id="t17-tabela">
+      <div class="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Carregando exumações…</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Direita — Agendamentos de Hoje + Elegibilidade -->
+  <aside class="t17-side">
+    <section class="card">
+      <h2 class="card__title">Agendamentos de Hoje</h2>
+      <div class="t17-datenav">
+        <button class="icon-btn" type="button" aria-label="Dia anterior">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="t17-datenav__label">Hoje</span>
+        <button class="icon-btn" type="button" aria-label="Próximo dia">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <ol class="timeline">
+        <li class="timeline__item is-done">
+          <p class="timeline__title">08:00 · Manutenção — A-01-01</p>
+          <p class="timeline__meta">Quadra A · Limpeza geral</p>
+          <p class="timeline__body"><span class="badge badge--ok">CONCLUÍDA</span></p>
+        </li>
+        <li class="timeline__item is-current">
+          <p class="timeline__title">10:30 · Exumação — B-12-07</p>
+          <p class="timeline__meta">Reforma da estrutura do jazigo</p>
+          <p class="timeline__body"><span class="badge badge--warn">EM EXECUÇÃO</span></p>
+        </li>
+        <li class="timeline__item is-terra">
+          <p class="timeline__title">14:00 · Manutenção — C-05-11</p>
+          <p class="timeline__meta">Quadra C · Pintura de placa</p>
+          <p class="timeline__body"><span class="badge badge--terra">AGENDADA</span></p>
+        </li>
+        <li class="timeline__item is-terra">
+          <p class="timeline__title">16:00 · Exumação — C-06-13</p>
+          <p class="timeline__meta">Prazo contratual expirado (5 anos)</p>
+          <p class="timeline__body"><span class="badge badge--terra">AGENDADA</span></p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Elegibilidade de Exumação</h2>
+      <span class="pill">RF15 · mínimo 5 anos</span>
+      <div class="alert alert--warn t17-alert">
+        Antes de agendar, o sistema verifica a <b>elegibilidade</b> do túmulo (RF15): entrada registrada há <b>5 anos ou mais</b>. Não elegível → registro bloqueado.
+      </div>
+      <div id="t17-elegibilidade" aria-live="polite"></div>
+    </section>
+  </aside>
 </div>
 
 <form class="card" id="t17-form" novalidate>
@@ -22,8 +101,6 @@
       <option value="">Selecione o túmulo</option>
     </select>
   </div>
-
-  <div id="t17-elegibilidade" aria-live="polite"></div>
 
   <div class="grid-2">
     <div class="field">
@@ -52,28 +129,64 @@
   </div>
 </form>
 
-<div class="card">
-  <h2 class="card__title">Exumações</h2>
-  <div id="t17-tabela">
-    <div class="loading">
-      <span class="spinner" aria-hidden="true"></span>
-      <span>Carregando exumações…</span>
-    </div>
+<div class="session-bar">
+  <span class="avatar" aria-hidden="true">CA</span>
+  <div class="session-bar__data">
+    <span class="session-bar__name">Carlos Andrade Lima</span>
+    <span class="session-bar__meta">Coveiro · Setor responsável: Quadra B</span>
+  </div>
+  <div class="session-bar__actions">
+    <span class="pill">Módulo: Coveiro</span>
+    <span class="pill pill--navy">Acesso: T17</span>
+    <span class="pill pill--ok">Status: Sessão Ativa</span>
   </div>
 </div>
 
 <nav class="screen-foot" aria-label="Navegação">
-  <span class="screen-foot__label">Navegação</span>
+  <span class="screen-foot__label">Navegação rápida</span>
+  <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
+  <a class="chip" href="?tela=T13"><b>T13</b> Covas disponíveis</a>
+  <a class="chip" href="?tela=T14"><b>T14</b> Entrada de túmulo</a>
   <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar túmulos</a>
   <a class="chip" href="?tela=T16"><b>T16</b> Manutenção</a>
-  <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
+  <a class="chip" href="?tela=T17"><b>T17</b> Exumação</a>
 </nav>
 
 <style>
   .screen-foot__label{font-family:var(--font-title);font-size:var(--fs-badge);text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+  /* QA Sprint 4: pills da session-bar quebram linha em viewport estreito (evita overflow-X em 375) */
+  .session-bar__actions{flex-wrap:wrap}
   #t17-eleg-msg{display:flex;gap:var(--sp-2);align-items:flex-start}
   #t17-eleg-msg svg{flex:0 0 auto;margin-top:3px}
   @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
+
+  /* ---- Sprint 2 · layout 2 colunas (1fr | 320px) ---- */
+  .page-head__intro{flex:1 1 260px;min-width:0}
+  .t17-tags{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:6px}
+  .t17-grid{display:grid;grid-template-columns:1fr 320px;gap:var(--sp-5);align-items:start;margin-bottom:var(--sp-5)}
+  .t17-grid .card{margin-bottom:0}
+  .t17-side{display:flex;flex-direction:column;gap:var(--sp-5);min-width:0}
+  @media (max-width:1024px){.t17-grid{grid-template-columns:minmax(0,1fr)}}
+
+  /* botão terracota (ação ativa da tela) — navy s/ --st-terra = 5.4:1; borda #B8664A = 4.2:1 s/ branco */
+  .btn--terra{background:var(--st-terra);border-color:#B8664A;color:var(--navy-primary)}
+  .btn--terra:hover{background:#E39276;border-color:#B8664A;opacity:1}  /* navy s/ hover = 6.6:1 */
+
+  /* navegador de data (visual) */
+  .t17-datenav{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-4)}
+  .t17-datenav__label{font-family:var(--font-ui);font-size:13px;font-weight:700;color:var(--navy-primary);background:var(--gold-soft);border:1px solid var(--gold-accent);border-radius:var(--r-pill);padding:5px 14px}
+
+  /* indicador terracota da timeline (agendada) */
+  .timeline__item.is-terra::before{background:var(--st-terra);border-color:var(--st-terra-bg)}
+
+  /* badges gerados pelo JS (ui.badge) — escopo só na tabela da T17 */
+  #t17-tabela .badge--warn{background:var(--st-terra-bg);color:#9C4A2B;border-color:rgba(216,126,95,.55)}  /* AGENDADA = terracota (5.2:1) */
+  #t17-tabela .badge--info{background:var(--badge-ok-bg);color:var(--badge-ok-fg);border-color:var(--badge-ok-bd)}  /* CONCLUÍDA = verde */
+  /* AGENDADA na timeline (fora do escopo da tabela) */
+  .badge--terra{background:var(--st-terra-bg);color:#9C4A2B;border-color:rgba(216,126,95,.55)}
+
+  .t17-alert{margin-top:var(--sp-3)}
+  .session-bar{margin-bottom:var(--sp-4)}
 </style>
 
 <script type="text/x-tela" id="apc-codigo-t17">
@@ -243,3 +356,19 @@
 })();
 </script>
 <details open hidden ontoggle="(function(){var c=document.getElementById('apc-codigo-t17');if(window.__apcT17===c)return;window.__apcT17=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>
+<script type="text/x-tela" id="apc-relogio-t17">
+(function () {
+  'use strict';
+  var el = document.getElementById('t17-clock');
+  if (!el) return;
+  var iv = null;
+  function tick() {
+    if (!el.isConnected) { if (iv) clearInterval(iv); return; }
+    var d = new Date();
+    el.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  iv = setInterval(tick, 30000);
+  tick();
+})();
+</script>
+<details open hidden ontoggle="(function(){var c=document.getElementById('apc-relogio-t17');if(window.__apcRelogioT17===c)return;window.__apcRelogioT17=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>

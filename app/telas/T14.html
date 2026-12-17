@@ -1,67 +1,109 @@
 <!-- T14 · Registrar Entrada/Localização de Túmulo · RF12 -->
-<section class="screen-head">
-  <span class="screen-tag">T14</span>
+<!-- breadcrumb + cabeçalho da tela (Sprint 7 · glass claro) -->
+<nav class="breadcrumb" aria-label="Trilha de navegação">
+  <a href="?tela=T12">Painel Memorial</a>
+  <span class="breadcrumb__sep" aria-hidden="true">›</span>
+  <a href="?tela=T13">Módulo Cemitério</a>
+  <span class="breadcrumb__sep" aria-hidden="true">›</span>
+  <span aria-current="page">T14 • Registrar Entrada de Túmulo</span>
+</nav>
+
+<header class="page-head">
   <div>
-    <h1>Registrar Entrada / Localização de Túmulo</h1>
-    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF12</b> · RNF04</p>
+    <h1 class="page-head__title">Registrar Entrada de Túmulo</h1>
+    <div class="t14-head__pills">
+      <span class="pill">T14 • Módulo Cemitério</span>
+      <span class="pill pill--navy">Perfil: Coveiro • RF12</span>
+    </div>
   </div>
-  <span class="screen-role badge badge--info">Coveiro</span>
-</section>
+  <time class="page-clock" datetime="2026-12-17T14:30">17/12/2026 · 14:30</time>
+  <span class="page-status"><span class="dot" aria-hidden="true"></span>Setor: Quadra B • Conectado</span>
+</header>
 
 <div class="alert alert--info">
   Vínculo obrigatório: <b>óbito (RF02) + cova (RF11)</b>. A lista de covas traz apenas as que <b>não estão disponíveis</b> — reserve em T13 antes.
 </div>
 
 <form class="card" id="t14-form" novalidate>
-  <h2 class="card__title">Entrada e localização</h2>
-  <p class="card__sub">Campos da entidade <b>Tumulo</b> (RF12).</p>
+  <!-- stepper visual (sem handler — as 4 etapas espelham o fluxo do registro) -->
+  <ol class="stepper" aria-label="Etapas do registro">
+    <li class="stepper__item is-active">Dados do Falecido</li>
+    <li class="stepper__item">Localização &amp; Cova</li>
+    <li class="stepper__item">Vínculo e Status</li>
+    <li class="stepper__item">Confirmar</li>
+  </ol>
 
   <div class="grid-2">
-    <div class="field">
-      <label class="label" for="t14-codigo">Código de localização <span class="req">*</span></label>
-      <input class="input" type="text" id="t14-codigo" name="codigoLocalizacao" placeholder="Ex.: A-02-03" required>
+    <!-- coluna esquerda -->
+    <div class="t14-col">
+      <h2 class="t14-col__title">Dados do Falecido</h2>
+
+      <div class="field">
+        <label class="label" for="t14-obito">Óbito vinculado (RF02) <span class="req">*</span></label>
+        <select class="select" id="t14-obito" name="obitoId" required>
+          <option value="">Selecione o óbito</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="label" for="t14-data">Data de entrada <span class="req">*</span></label>
+        <span class="input-group">
+          <span class="input-group__ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+          <input class="input input--ico" type="date" id="t14-data" name="dataEntrada" required>
+        </span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="t14-obs">Observações</label>
+        <textarea class="textarea" id="t14-obs" name="observacoes" placeholder="Condições da localização, familiares responsáveis..."></textarea>
+      </div>
     </div>
-    <div class="field">
-      <label class="label" for="t14-data">Data de entrada <span class="req">*</span></label>
-      <input class="input" type="date" id="t14-data" name="dataEntrada" required>
+
+    <!-- coluna direita -->
+    <div class="t14-col">
+      <h2 class="t14-col__title">Dados de Sepultamento &amp; Cova</h2>
+
+      <div class="field">
+        <div class="t14-label-row">
+          <label class="label" for="t14-codigo">Lote · Código de localização <span class="req">*</span></label>
+          <span class="badge badge--ok">Disponível</span>
+        </div>
+        <input class="input" type="text" id="t14-codigo" name="codigoLocalizacao" placeholder="Ex.: A-02-03" required>
+      </div>
+
+      <div class="field">
+        <label class="label" for="t14-status">Status <span class="req">*</span></label>
+        <select class="select" id="t14-status" name="status" required>
+          <option value="">Selecione o status</option>
+          <option value="Ocupado">Ocupado</option>
+          <option value="Reservado">Reservado</option>
+          <option value="Em manutenção">Em manutenção</option>
+          <option value="Exumado">Exumado</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="label" for="t14-cova">Cova vinculada (RF11) — não disponível <span class="req">*</span></label>
+        <select class="select" id="t14-cova" name="covaId" required>
+          <option value="">Selecione a cova</option>
+        </select>
+        <p class="hint">Somente covas com <b>disponivel = false</b> (reservadas ou ocupadas).</p>
+      </div>
     </div>
   </div>
 
-  <div class="grid-2">
-    <div class="field">
-      <label class="label" for="t14-status">Status <span class="req">*</span></label>
-      <select class="select" id="t14-status" name="status" required>
-        <option value="">Selecione o status</option>
-        <option value="Ocupado">Ocupado</option>
-        <option value="Reservado">Reservado</option>
-        <option value="Em manutenção">Em manutenção</option>
-        <option value="Exumado">Exumado</option>
-      </select>
-    </div>
-    <div class="field">
-      <label class="label" for="t14-obito">Óbito vinculado (RF02) <span class="req">*</span></label>
-      <select class="select" id="t14-obito" name="obitoId" required>
-        <option value="">Selecione o óbito</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="field">
-    <label class="label" for="t14-cova">Cova vinculada (RF11) — não disponível <span class="req">*</span></label>
-    <select class="select" id="t14-cova" name="covaId" required>
-      <option value="">Selecione a cova</option>
-    </select>
-    <p class="hint">Somente covas com <b>disponivel = false</b> (reservadas ou ocupadas).</p>
-  </div>
-
-  <div class="field">
-    <label class="label" for="t14-obs">Observações</label>
-    <textarea class="textarea" id="t14-obs" name="observacoes" placeholder="Condições da localização, familiares responsáveis..."></textarea>
+  <!-- anexo (visual — o fragmento não tem handler de upload) -->
+  <div class="upload-area">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+    <p class="t14-upload__txt"><b>Anexar Certidão de Óbito / Guia de Sepultamento</b></p>
+    <span class="btn btn--outline btn--sm">Escolher Arquivo</span>
+    <p class="upload-area__hint">PDF, JPG ou PNG · anexo opcional do registro</p>
+    <span class="badge badge--ok"><svg class="t14-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4 10-10"/></svg>certidao-obito-4521.pdf</span>
   </div>
 
   <div class="form-actions">
-    <button class="btn btn--primary" type="submit">Salvar entrada</button>
     <button class="btn btn--outline" type="reset" id="t14-reset">Cancelar</button>
+    <button class="btn btn--primary" type="submit">Salvar e Confirmar Registro +</button>
   </div>
 </form>
 
@@ -75,15 +117,42 @@
   </div>
 </div>
 
+<!-- sessão ativa (sem botão de sair: o fragmento não tem ação de logout) -->
+<div class="session-bar">
+  <span class="avatar" aria-hidden="true">CL</span>
+  <span class="session-bar__data">
+    <span class="session-bar__name">Carlos Andrade Lima</span>
+    <span class="session-bar__meta">Coveiro • Setor: Quadra B</span>
+  </span>
+  <span class="session-bar__actions">
+    <span class="pill">Módulo: Coveiro</span>
+    <span class="pill pill--navy">Acesso: T14</span>
+    <span class="pill pill--ok">Status: Sessão Ativa</span>
+  </span>
+</div>
+
 <nav class="screen-foot" aria-label="Navegação">
-  <span class="screen-foot__label">Navegação</span>
-  <a class="chip" href="?tela=T13"><b>T13</b> Covas disponíveis</a>
-  <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar túmulos</a>
+  <span class="screen-foot__label">Navegação rápida</span>
   <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
+  <a class="chip" href="?tela=T13"><b>T13</b> Covas disponíveis</a>
+  <a class="chip" href="?tela=T14"><b>T14</b> Entrada de Túmulo</a>
+  <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar túmulos</a>
+  <a class="chip" href="?tela=T16"><b>T16</b> Manutenção</a>
+  <a class="chip" href="?tela=T17"><b>T17</b> Exumação</a>
 </nav>
 
 <style>
   .screen-foot__label{font-family:var(--font-title);font-size:var(--fs-badge);text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+  /* QA Sprint 4: pills da session-bar quebram linha em viewport estreito (evita overflow-X em 375) */
+  .session-bar__actions{flex-wrap:wrap}
+  /* T14 · refator Sprint 7 — só complementa o contrato de components.css */
+  .t14-head__pills{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
+  .t14-col{display:flex;flex-direction:column;min-width:0}
+  .t14-col__title{font-family:var(--font-title);font-size:var(--fs-h3);font-weight:700;line-height:1.3;color:var(--text);margin:0 0 var(--sp-3);padding-bottom:var(--sp-2);border-bottom:2px solid var(--gold-accent)}
+  .t14-label-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:6px}
+  .t14-label-row .label{margin-bottom:0}
+  .t14-upload__txt{margin:0;font-size:14px;color:var(--text-secondary)}
+  .t14-check{margin-right:4px;vertical-align:-1px}
   @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
 </style>
 

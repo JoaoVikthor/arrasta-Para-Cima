@@ -1,55 +1,311 @@
 <!-- T13 · Consultar Covas Disponíveis · RF11 -->
-<section class="screen-head">
-  <span class="screen-tag">T13</span>
-  <div>
-    <h1>Consultar Covas Disponíveis</h1>
-    <p class="screen-meta">Módulo Cemitério · Coveiro · <b>RF11</b> · RNF04</p>
+
+<nav class="breadcrumb" aria-label="Trilha de navegação">
+  <a href="index.html">Painel Memorial</a>
+  <span class="breadcrumb__sep" aria-hidden="true">&gt;</span>
+  <a href="?tela=T12">Módulo Cemitério</a>
+  <span class="breadcrumb__sep" aria-hidden="true">&gt;</span>
+  <span aria-current="page">T13 • Consulta de Covas Disponíveis</span>
+</nav>
+
+<header class="page-head">
+  <div class="t13-head-main">
+    <h1 class="page-head__title">Consulta de Covas Disponíveis</h1>
+    <div class="t13-pills">
+      <span class="pill">T13 • Módulo Cemitério</span>
+      <span class="pill pill--navy">Perfil: Coveiro • RF11</span>
+    </div>
   </div>
-  <span class="screen-role badge badge--info">Coveiro</span>
-</section>
+  <span class="page-clock" id="t13-relogio">--:--:--</span>
+  <span class="page-status"><span class="dot" aria-hidden="true"></span>Setor: Quadra B • Conectado</span>
+</header>
 
 <div class="alert alert--info">
   Lista filtrada por <b>disponivel = true</b> (RF11). A reserva confirma a cova e libera o registro de entrada em <b>T14</b>.
 </div>
 
-<div class="toolbar">
-  <div class="search">
-    <label class="label" for="t13-quadra">Quadra</label>
-    <select class="select" id="t13-quadra" name="quadra">
-      <option value="">Todas as quadras</option>
-    </select>
-  </div>
-  <div class="search">
-    <label class="label" for="t13-lote">Lote</label>
-    <select class="select" id="t13-lote" name="lote">
-      <option value="">Todos os lotes</option>
-    </select>
-  </div>
-  <div class="form-actions">
-    <button type="button" class="btn btn--primary" id="t13-filtrar">Filtrar</button>
-    <button type="button" class="btn btn--outline" id="t13-limpar">Limpar</button>
-  </div>
+<div class="t13-layout">
+
+  <!-- ============ Coluna esquerda · Filtros de Busca ============ -->
+  <section class="card t13-col" aria-label="Filtros de busca">
+    <div class="t13-head-row">
+      <h2 class="card__title">Filtros de Busca</h2>
+      <span class="pill pill--navy">RF11</span>
+    </div>
+
+    <div class="field">
+      <label class="label" for="t13-quadra">Quadra</label>
+      <select class="select" id="t13-quadra" name="quadra">
+        <option value="">Todas as quadras</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="label" for="t13-lote">Lote</label>
+      <select class="select" id="t13-lote" name="lote">
+        <option value="">Todos os lotes</option>
+      </select>
+    </div>
+
+    <fieldset class="t13-fs">
+      <legend class="label">Status da cova</legend>
+      <div class="t13-checks">
+        <label class="check"><input type="checkbox" id="t13-st-livre" checked><span class="dot" aria-hidden="true"></span> Disponível</label>
+        <label class="check"><input type="checkbox" id="t13-st-reservada" checked><span class="dot dot--orange" aria-hidden="true"></span> Reservada</label>
+        <label class="check"><input type="checkbox" id="t13-st-ocupada" checked><span class="dot dot--navy" aria-hidden="true"></span> Ocupada</label>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label class="label" for="t13-busca">Buscar por nº do lote</label>
+      <input class="input" type="search" id="t13-busca" name="busca-lote" placeholder="Ex.: 12" inputmode="numeric" autocomplete="off">
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn--primary btn--sm" id="t13-filtrar">Filtrar</button>
+      <button type="button" class="btn btn--outline btn--sm" id="t13-limpar">Limpar</button>
+    </div>
+
+    <div class="t13-resumo" aria-label="Resumo de disponibilidade">
+      <span class="pill pill--ok">8 Livres</span>
+      <span class="pill pill--orange">2 Reservadas</span>
+      <span class="pill pill--navy">110 Ocupadas</span>
+    </div>
+  </section>
+
+  <!-- ============ Coluna central · Mapa Interativo ============ -->
+  <section class="card t13-col" aria-label="Mapa interativo de covas">
+    <div class="t13-head-row">
+      <h2 class="card__title">Mapa Interativo</h2>
+      <span class="pill">120 Lotes</span>
+    </div>
+
+    <p class="t13-legend">
+      <span><span class="dot" aria-hidden="true"></span> Livre</span>
+      <span><span class="dot dot--orange" aria-hidden="true"></span> Reservada</span>
+      <span><span class="dot dot--navy" aria-hidden="true"></span> Ocupada</span>
+    </p>
+
+    <div class="lot-grid" id="t13-mapa">      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="01"><span class="lot__code">Lote 01</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--livre lot--selected" data-acao="reservar" data-lote="02"><span class="lot__code">Lote 02</span><span class="lot__meta">Livre</span></button>
+      <button type="button" class="lot lot--livre" data-acao="reservar" data-lote="03"><span class="lot__code">Lote 03</span><span class="lot__meta">Livre</span></button>
+      <button type="button" class="lot lot--reservada" data-acao="reservar" data-lote="04"><span class="lot__code">Lote 04</span><span class="lot__meta">Reservada</span></button>
+      <button type="button" class="lot lot--livre" data-acao="reservar" data-lote="05"><span class="lot__code">Lote 05</span><span class="lot__meta">Livre</span></button>
+      <button type="button" class="lot lot--livre" data-acao="reservar" data-lote="06"><span class="lot__code">Lote 06</span><span class="lot__meta">Livre</span></button>
+      <button type="button" class="lot lot--reservada" data-acao="reservar" data-lote="07"><span class="lot__code">Lote 07</span><span class="lot__meta">Reservada</span></button>
+      <button type="button" class="lot lot--livre" data-acao="reservar" data-lote="08"><span class="lot__code">Lote 08</span><span class="lot__meta">Livre</span></button>
+      <button type="button" class="lot lot--livre" data-acao="reservar" data-lote="09"><span class="lot__code">Lote 09</span><span class="lot__meta">Livre</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="10"><span class="lot__code">Lote 10</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="11"><span class="lot__code">Lote 11</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="12"><span class="lot__code">Lote 12</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--livre" data-acao="reservar" data-lote="13"><span class="lot__code">Lote 13</span><span class="lot__meta">Livre</span></button>
+      <button type="button" class="lot lot--livre" data-acao="reservar" data-lote="14"><span class="lot__code">Lote 14</span><span class="lot__meta">Livre</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="15"><span class="lot__code">Lote 15</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="16"><span class="lot__code">Lote 16</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="17"><span class="lot__code">Lote 17</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="18"><span class="lot__code">Lote 18</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="19"><span class="lot__code">Lote 19</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="20"><span class="lot__code">Lote 20</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="21"><span class="lot__code">Lote 21</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="22"><span class="lot__code">Lote 22</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="23"><span class="lot__code">Lote 23</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="24"><span class="lot__code">Lote 24</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="25"><span class="lot__code">Lote 25</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="26"><span class="lot__code">Lote 26</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="27"><span class="lot__code">Lote 27</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="28"><span class="lot__code">Lote 28</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="29"><span class="lot__code">Lote 29</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="30"><span class="lot__code">Lote 30</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="31"><span class="lot__code">Lote 31</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="32"><span class="lot__code">Lote 32</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="33"><span class="lot__code">Lote 33</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="34"><span class="lot__code">Lote 34</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="35"><span class="lot__code">Lote 35</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="36"><span class="lot__code">Lote 36</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="37"><span class="lot__code">Lote 37</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="38"><span class="lot__code">Lote 38</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="39"><span class="lot__code">Lote 39</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="40"><span class="lot__code">Lote 40</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="41"><span class="lot__code">Lote 41</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="42"><span class="lot__code">Lote 42</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="43"><span class="lot__code">Lote 43</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="44"><span class="lot__code">Lote 44</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="45"><span class="lot__code">Lote 45</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="46"><span class="lot__code">Lote 46</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="47"><span class="lot__code">Lote 47</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="48"><span class="lot__code">Lote 48</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="49"><span class="lot__code">Lote 49</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="50"><span class="lot__code">Lote 50</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="51"><span class="lot__code">Lote 51</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="52"><span class="lot__code">Lote 52</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="53"><span class="lot__code">Lote 53</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="54"><span class="lot__code">Lote 54</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="55"><span class="lot__code">Lote 55</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="56"><span class="lot__code">Lote 56</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="57"><span class="lot__code">Lote 57</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="58"><span class="lot__code">Lote 58</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="59"><span class="lot__code">Lote 59</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="60"><span class="lot__code">Lote 60</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="61"><span class="lot__code">Lote 61</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="62"><span class="lot__code">Lote 62</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="63"><span class="lot__code">Lote 63</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="64"><span class="lot__code">Lote 64</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="65"><span class="lot__code">Lote 65</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="66"><span class="lot__code">Lote 66</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="67"><span class="lot__code">Lote 67</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="68"><span class="lot__code">Lote 68</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="69"><span class="lot__code">Lote 69</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="70"><span class="lot__code">Lote 70</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="71"><span class="lot__code">Lote 71</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="72"><span class="lot__code">Lote 72</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="73"><span class="lot__code">Lote 73</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="74"><span class="lot__code">Lote 74</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="75"><span class="lot__code">Lote 75</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="76"><span class="lot__code">Lote 76</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="77"><span class="lot__code">Lote 77</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="78"><span class="lot__code">Lote 78</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="79"><span class="lot__code">Lote 79</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="80"><span class="lot__code">Lote 80</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="81"><span class="lot__code">Lote 81</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="82"><span class="lot__code">Lote 82</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="83"><span class="lot__code">Lote 83</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="84"><span class="lot__code">Lote 84</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="85"><span class="lot__code">Lote 85</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="86"><span class="lot__code">Lote 86</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="87"><span class="lot__code">Lote 87</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="88"><span class="lot__code">Lote 88</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="89"><span class="lot__code">Lote 89</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="90"><span class="lot__code">Lote 90</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="91"><span class="lot__code">Lote 91</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="92"><span class="lot__code">Lote 92</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="93"><span class="lot__code">Lote 93</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="94"><span class="lot__code">Lote 94</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="95"><span class="lot__code">Lote 95</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="96"><span class="lot__code">Lote 96</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="97"><span class="lot__code">Lote 97</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="98"><span class="lot__code">Lote 98</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="99"><span class="lot__code">Lote 99</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="100"><span class="lot__code">Lote 100</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="101"><span class="lot__code">Lote 101</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="102"><span class="lot__code">Lote 102</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="103"><span class="lot__code">Lote 103</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="104"><span class="lot__code">Lote 104</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="105"><span class="lot__code">Lote 105</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="106"><span class="lot__code">Lote 106</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="107"><span class="lot__code">Lote 107</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="108"><span class="lot__code">Lote 108</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="109"><span class="lot__code">Lote 109</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="110"><span class="lot__code">Lote 110</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="111"><span class="lot__code">Lote 111</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="112"><span class="lot__code">Lote 112</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="113"><span class="lot__code">Lote 113</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="114"><span class="lot__code">Lote 114</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="115"><span class="lot__code">Lote 115</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="116"><span class="lot__code">Lote 116</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="117"><span class="lot__code">Lote 117</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="118"><span class="lot__code">Lote 118</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="119"><span class="lot__code">Lote 119</span><span class="lot__meta">Ocupada</span></button>
+      <button type="button" class="lot lot--ocupada" data-acao="reservar" data-lote="120"><span class="lot__code">Lote 120</span><span class="lot__meta">Ocupada</span></button>
+    </div>
+
+    <h3 class="t13-sub">Covas disponíveis · RF11</h3>
+    <p class="hint" id="t13-contagem" aria-live="polite">Carregando covas…</p>
+    <div id="t13-tabela">
+      <div class="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Carregando covas disponíveis…</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Coluna direita · Detalhes da Cova Selecionada ============ -->
+  <aside class="card t13-col" aria-label="Detalhes da cova selecionada">
+    <p class="t13-eyebrow">Cova selecionada</p>
+    <div class="t13-detail__head">
+      <h2 class="card__title" id="t13-detalhe-titulo">Lote 02</h2>
+      <span class="badge badge--ok" id="t13-detalhe-badge">DISPONÍVEL</span>
+    </div>
+
+    <dl class="kv">
+      <dt>Setor</dt><dd id="t13-detalhe-setor">Quadra A</dd>
+      <dt>Dimensões</dt><dd>2,00 × 1,00 m</dd>
+      <dt>Tipo</dt><dd>Jazigo · 1 cavidade</dd>
+      <dt>Preço/Categoria</dt><dd>Padrão · R$ 2.400,00</dd>
+      <dt>Última Inspeção</dt><dd>12/11/2026</dd>
+    </dl>
+
+    <div class="t13-actions">
+      <button type="button" class="btn btn--primary btn--block" id="t13-reservar">Reservar Cova</button>
+      <a class="btn btn--secondary btn--block" href="?tela=T14">Confirmar Cova / Ocupar Lote</a>
+      <a class="btn btn--outline btn--block" href="?tela=T15">Ver Histórico do Lote</a>
+    </div>
+  </aside>
+
 </div>
 
-<p class="hint" id="t13-contagem" aria-live="polite">Carregando covas…</p>
-<div id="t13-tabela">
-  <div class="loading">
-    <span class="spinner" aria-hidden="true"></span>
-    <span>Carregando covas disponíveis…</span>
+<!-- ============ Sessão ============ -->
+<section class="session-bar" aria-label="Sessão do usuário">
+  <span class="avatar" id="t13-avatar" aria-hidden="true">CC</span>
+  <span class="session-bar__data">
+    <span class="session-bar__name" id="t13-nome">Carlos Andrade Lima</span>
+    <span class="session-bar__meta"><span id="t13-cargo">Coveiro</span> · Login: <span id="t13-login">carlos.cov</span> · Setor: Quadra B</span>
+  </span>
+  <div class="session-bar__actions">
+    <span class="pill">Módulo: Coveiro</span>
+    <span class="pill pill--navy">Acesso: T13</span>
+    <span class="pill pill--ok">Status: Sessão Ativa</span>
   </div>
-</div>
+</section>
 
 <nav class="screen-foot" aria-label="Navegação">
-  <span class="screen-foot__label">Navegação</span>
+  <span class="screen-foot__label">Navegação rápida</span>
   <a class="chip" href="?tela=T12"><b>T12</b> Menu do Coveiro</a>
   <a class="chip" href="?tela=T14"><b>T14</b> Entrada de túmulo</a>
   <a class="chip" href="?tela=T15"><b>T15</b> Pesquisar túmulos</a>
+  <a class="chip" href="?tela=T16"><b>T16</b> Registrar manutenção</a>
+  <a class="chip" href="?tela=T17"><b>T17</b> Registrar exumação</a>
 </nav>
 
 <style>
-  .screen-foot__label{font-family:var(--font-title);font-size:var(--fs-badge);text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
-  .toolbar .form-actions{margin-top:0}   /* botões alinhados aos filtros na toolbar */
-  @media (max-width:768px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}}
+  /* ---- T13 · layout 3 colunas glass: 260px | 1fr | 320px ---- */
+  .t13-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr) 320px; gap: var(--sp-4); align-items: start; }
+  .t13-col { display: flex; flex-direction: column; gap: var(--sp-4); padding: 20px; margin-bottom: 0; }
+  .t13-col .card__title { margin: 0; }
+  .t13-col .form-actions { margin-top: 0; }
+  .t13-head-main { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; flex: 1 1 auto; }
+  .t13-pills { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .page-head .page-clock { margin-left: auto; }
+  .page-head .page-status { margin-left: 0; }
+  .t13-head-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; }
+  .t13-eyebrow { font-family: var(--font-ui); font-size: var(--fs-badge); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin: 0; }
+  .t13-legend { display: flex; flex-wrap: wrap; gap: var(--sp-3); font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 0; }
+  .t13-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+  .t13-fs { border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px 14px; margin: 0; min-width: 0; }
+  .t13-fs .label { margin-bottom: 8px; }
+  .t13-checks { display: flex; flex-direction: column; gap: 8px; }
+  .t13-resumo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: var(--sp-3); border-top: 1px solid var(--border); }
+  .pill--orange { background: var(--st-orange-bg); border-color: rgba(217, 140, 78, .55); color: #8A4A1E; }  /* 6.4:1 s/ #FBECE0 */
+  #t13-mapa .lot { aspect-ratio: 1 / 1; align-items: center; justify-content: center; text-align: center; padding: 8px 10px; gap: 0; }
+  .t13-sub { font-family: var(--font-title); font-size: var(--fs-h3); margin: var(--sp-2) 0 0; }
+  .t13-detail__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; }
+  .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); margin: 0; }
+  .kv dt { color: var(--text-muted); }
+  .kv dd { margin: 0; font-family: var(--font-title); font-weight: 600; font-size: var(--fs-sm); color: var(--text); }
+  .t13-actions { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: auto; }
+  .screen-foot__label { font-family: var(--font-title); font-size: var(--fs-badge); text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+  /* QA Sprint 4: pills da session-bar quebram linha em viewport estreito (evita overflow-X em 375) */
+  .session-bar__actions { flex-wrap: wrap; }
+
+  /* ≤1024 → empilha (mobile-first reverso: 3 colunas só acima) */
+  @media (max-width: 1024px) {
+    .t13-layout { grid-template-columns: minmax(0, 1fr); }
+    .page-head .page-clock { margin-left: 0; }
+  }
+  @media (max-width: 480px) {
+    .t13-col { padding: 16px; }
+    .t13-resumo { margin-top: 0; }
+    .t13-actions { margin-top: 0; }
+  }
 </style>
 
 <script type="text/x-tela" id="apc-codigo-t13">
@@ -160,3 +416,158 @@
 })();
 </script>
 <details open hidden ontoggle="(function(){var c=document.getElementById('apc-codigo-t13');if(window.__apcT13===c)return;window.__apcT13=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>
+
+<!-- UI complementar da T13 (mapa/detalhes/sessão) — bloco novo; o script original acima permanece intacto -->
+<script type="text/x-tela" id="apc-codigo-t13-ui">
+(function () {
+  'use strict';
+
+  var mapa = document.getElementById('t13-mapa');
+  var tit = document.getElementById('t13-detalhe-titulo');
+  var bge = document.getElementById('t13-detalhe-badge');
+  var setor = document.getElementById('t13-detalhe-setor');
+  var btnRes = document.getElementById('t13-reservar');
+  var relogio = document.getElementById('t13-relogio');
+  var busca = document.getElementById('t13-busca');
+  if (!mapa) return;
+
+  /* ---------- relógio da página (para sozinho ao sair da tela) ---------- */
+  function pintarRelogio() {
+    if (!relogio || !relogio.isConnected) { clearInterval(iv); return; }
+    function p(n) { return n < 10 ? '0' + n : String(n); }
+    var d = new Date();
+    relogio.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  pintarRelogio();
+  var iv = setInterval(pintarRelogio, 1000);
+
+  /* ---------- sessão (avatar/nome/cargo/login) ---------- */
+  try {
+    var s = (typeof auth !== 'undefined' && auth.getSession) ? auth.getSession() : null;
+    if (s) {
+      var el;
+      if ((el = document.getElementById('t13-nome')) && s.nome) el.textContent = s.nome;
+      if ((el = document.getElementById('t13-login')) && s.login) el.textContent = s.login;
+      if ((el = document.getElementById('t13-cargo'))) el.textContent = s.perfil === 'coveiro' ? 'Coveiro' : 'Recepcionista';
+      if ((el = document.getElementById('t13-avatar')) && s.nome && typeof ui !== 'undefined' && ui.iniciais) el.textContent = ui.iniciais(s.nome);
+    }
+  } catch (e) { /* sem sessão: mantém os rótulos estáticos */ }
+
+  /* ---------- seleção no mapa → painel de detalhes ---------- */
+  function statusDe(lot) {
+    var lote = lot.getAttribute('data-lote') || '';
+    if (typeof db !== 'undefined') {
+      var covas = db.list('covas').filter(function (c) { return String(c.lote) === lote; });
+      if (covas.length) {
+        return covas.some(function (c) { return c.disponivel === true; }) ? 'livre' : 'ocupada';
+      }
+    }
+    if (lot.classList.contains('lot--reservada')) return 'reservada';
+    if (lot.classList.contains('lot--livre')) return 'livre';
+    return 'ocupada';
+  }
+  function covaLivreDoLote(lote) {
+    if (typeof db === 'undefined') return null;
+    var r = db.list('covas').filter(function (c) {
+      return String(c.lote) === lote && c.disponivel === true;
+    });
+    return r[0] || null;
+  }
+  function setorDoLote(lote) {
+    var c = null;
+    if (typeof db !== 'undefined') {
+      c = db.list('covas').filter(function (x) { return String(x.lote) === lote; })[0] || null;
+    }
+    if (c) return 'Quadra ' + c.quadra;
+    var n = parseInt(lote, 10) || 0;
+    return 'Quadra ' + (n <= 40 ? 'A' : n <= 80 ? 'B' : 'C');
+  }
+  function pintarDetalhes(lot) {
+    if (!lot) return;
+    var lote = lot.getAttribute('data-lote') || '';
+    var st = statusDe(lot);
+    if (tit) tit.textContent = 'Lote ' + lote;
+    if (bge) {
+      bge.textContent = st === 'livre' ? 'DISPONÍVEL' : (st === 'reservada' ? 'RESERVADA' : 'OCUPADA');
+      bge.className = 'badge ' + (st === 'livre' ? 'badge--ok' : (st === 'reservada' ? 'badge--warn' : 'badge--muted'));
+    }
+    if (setor) setor.textContent = setorDoLote(lote);
+    if (btnRes) btnRes.disabled = !(st === 'livre' && !!covaLivreDoLote(lote));
+  }
+  function selecionar(lot) {
+    if (!lot) return;
+    var atual = mapa.querySelector('.lot--selected');
+    if (atual) atual.classList.remove('lot--selected');
+    lot.classList.add('lot--selected');
+    pintarDetalhes(lot);
+  }
+
+  if (mapa.addEventListener) {
+    mapa.addEventListener('click', function (e) {
+      var lot = e.target.closest ? e.target.closest('.lot') : null;
+      if (!lot) return;
+      selecionar(lot);
+    });
+  }
+
+  /* ---------- Reservar Cova → dispara o MESMO handler da tabela original ---------- */
+  if (btnRes) {
+    btnRes.addEventListener('click', function () {
+      var lot = mapa.querySelector('.lot--selected');
+      if (!lot || statusDe(lot) !== 'livre') { ui.toast('Selecione um lote livre no mapa.', 'aviso'); return; }
+      var lote = lot.getAttribute('data-lote') || '';
+      var cova = covaLivreDoLote(lote);
+      if (!cova) { ui.toast('Nenhuma cova disponível cadastrada no lote ' + lote + '.', 'aviso'); return; }
+      var alvo = document.getElementById('t13-tabela');
+      var linha = alvo && alvo.querySelector('[data-acao="reservar"][data-id="' + cova.id + '"]');
+      if (!linha) { ui.toast('Lote fora do filtro atual — limpe os filtros e tente de novo.', 'aviso'); return; }
+      linha.click();   /* delegado original: ui.confirmar + db.save + render() */
+    });
+  }
+
+  /* ---------- filtros estáticos do mapa (checkboxes + busca por nº) ---------- */
+  function filtrarMapa() {
+    var q = busca ? String(busca.value || '').trim() : '';
+    var on = {};
+    ['livre', 'reservada', 'ocupada'].forEach(function (k) {
+      var cb = document.getElementById('t13-st-' + k);
+      on[k] = !cb || cb.checked;
+    });
+    Array.prototype.forEach.call(mapa.querySelectorAll('.lot'), function (lot) {
+      var lote = lot.getAttribute('data-lote') || '';
+      lot.style.display = (on[statusDe(lot)] && (!q || lote.indexOf(q) !== -1)) ? '' : 'none';
+    });
+  }
+  ['t13-st-livre', 't13-st-reservada', 't13-st-ocupada'].forEach(function (id) {
+    var cb = document.getElementById(id);
+    if (cb) cb.addEventListener('change', filtrarMapa);
+  });
+  if (busca) busca.addEventListener('input', filtrarMapa);
+
+  /* ---------- sincroniza mapa/detalhes com o banco (reserva em T13 + filtros) ---------- */
+  function sincronizarMapa() {
+    if (!mapa.isConnected) { if (obs) obs.disconnect(); return; }
+    Array.prototype.forEach.call(mapa.querySelectorAll('.lot'), function (lot) {
+      var st = statusDe(lot);
+      lot.classList.toggle('lot--livre', st === 'livre');
+      lot.classList.toggle('lot--reservada', st === 'reservada');
+      lot.classList.toggle('lot--ocupada', st === 'ocupada');
+      var meta = lot.querySelector('.lot__meta');
+      if (meta) meta.textContent = st === 'livre' ? 'Livre' : (st === 'reservada' ? 'Reservada' : 'Ocupada');
+    });
+    pintarDetalhes(mapa.querySelector('.lot--selected'));
+  }
+
+  var alvoT = document.getElementById('t13-tabela');
+  var obs = null;
+  if (alvoT && typeof MutationObserver !== 'undefined') {
+    obs = new MutationObserver(function () { sincronizarMapa(); });
+    obs.observe(alvoT, { childList: true });   /* render() do script original */
+  }
+
+  /* ---------- estado inicial ---------- */
+  selecionar(mapa.querySelector('.lot--selected') || mapa.querySelector('.lot'));
+  sincronizarMapa();
+})();
+</script>
+<details open hidden ontoggle="(function(){var c=document.getElementById('apc-codigo-t13-ui');if(window.__apcT13ui===c)return;window.__apcT13ui=c;setTimeout(function(){if(!c||!c.isConnected)return;var s=document.createElement('script');s.textContent=c.textContent;document.head.appendChild(s);s.remove();},0);})()"></details>
