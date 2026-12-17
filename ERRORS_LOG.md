@@ -38,6 +38,23 @@
 - **Correção [2026-12-17]:** caminho no CSS = `../../img/background-img.jpeg` (raiz do projeto); no `index.html` os `<img>` seguem `../img/...` (base = `app/`). Caminhos do prompt são relativos ao `index.html` — em CSS usar um nível acima.
 - **Nota:** dourado (`--gold-accent`, 2.35:1 s/ branco) é usado só como **acento decorativo** (faixas, sublinhado, borda de ativo); estado sempre redundante em texto navy bold (≥12:1), então não entra como indicador SC 1.4.11.
 
+### [2026-12-17] Orchestrator - PENDÊNCIAS (retomar na próxima sessão)
+> Itens reportados pelo usuário em 17/12 às ~10:10 — **não implementados de propósito**; anotados para continuarmos.
+
+1. **Background e logo da empresa não aparecem ao rodar o sistema**
+   - **Causa comprovada (curl):** servidor com raiz em `app/` → `src="../img/santa_luzia_logo.jpeg"` (index.html) e `url('../../img/background-img.jpeg')` (components.css) resolvem para `http://localhost:8080/img/…` → **404** (o QA da Sprint 4 serviu da raiz do projeto, por isso viu 0 404 — falso negativo).
+   - **Correção planejada:** copiar/mover `img/` para `app/img/` e padronizar todos os usos como `img/…` (relativo a `app/`, funciona em qualquer raiz de servidor e em `file://`); atualizar `app/index.html`, `app/css/components.css` e varrer `app/telas/*.html`.
+   - **Regra:** ao testar assets, sempre servir pela MESMA raiz que o usuário vai usar e conferir `curl -o /dev/null -w '%{http_code}'`.
+2. **Opção dia/noite não funciona**
+   - O ícone de tema na topbar foi criado como **visual apenas** (Sprint 1, sem handler — spec não pedia tema escuro).
+   - **Correção planejada:** implementar toggle claro↔escuro (reaproveitar os valores dark anteriores do git como tokens de tema escuro) **ou** remover o botão — decisão do usuário.
+3. **Cards não estão translúcidos (glassmorphism não percebido)**
+   - Provável causalidade dupla: (a) sem a foto de fundo atrás (item 1) o vidro parece branco sólido; (b) verificar se `backdrop-filter: var(--backdrop-blur)` está aplicado em `.card/.shortcut/.session-bar` e se `body::before` (overlay) não está por cima demais (opacidade efetiva do `--surface-glass` sobre a foto).
+   - **Correção planejada:** reproduzir com a foto carregada, medir alpha composto e ajustar `--surface-glass`/overlay até o blur da paisagem ser visível nos cards.
+4. **Remover as tags de RF da interface** (ex.: pill `RF11 • CONSULTA`, `RF14/RF15 • OPERAÇÕES`, `Perfil: Coveiro • RF11`, badges `RF11` no page-head — usuário: "tirar essas tags").
+   - **Escopo planejado:** varrer `app/index.html` + `app/telas/T*.html` e remover/simplificar toda tag visível `RFxx`/`RNFxx`/`• RF…` (atalhos da T12, pills do `.page-head` de T12–T17, textos de alerta/hint que os mencionam, `screen-meta`). Manter apenas se aparecer em texto funcional de validação do JS — confirmar escopo com o usuário antes (só tags visíveis × menções em corpo de texto).
+   - **Regra:** nunca tocar nos `<script>`; remoção é markup/style puro.
+
 ### [2026-12-17] qa-final - Overflow-X em 375: pills da session-bar (T13/T14/T15/T17) e stats da T11
 - **Causa 1:** `.session-bar__actions` (`app/css/components.css`) é `display:flex` **sem** `flex-wrap`; em ≤768 vira `width:100%` e, com as 3 pills ("Módulo: Coveiro" + "Acesso: Txx" + "Status: Sessão Ativa" ≈ 397px), estoura os ~315px de conteúdo em 375 → `documentElement.scrollWidth` 428–429 vs `innerWidth` 375 (T13/T14/T15/T17; T12/T16 não têm pills na barra — por isso passavam no mesmo teste).
 - **Causa 2:** `T11.html` usa `#t11-resumo { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }` → 2 colunas de 167px em 375; a pill `.stat__v--valor` ("R$ 409,70", 127px + `padding-left: 62px`) não cabe na coluna → `scrollWidth` 386.
